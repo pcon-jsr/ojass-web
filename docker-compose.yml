@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:16
+    env_file: .env
+    volume:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      interval: 10s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    env_file: .env
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test:
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+
+  proxy:
+    image: caddy:2
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      DOMAIN: ${DOMAIN}
+      HSTS_VALUE: ${HSTS_VALUE:-max-age=0}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./frontend/dist:/srv/web:ro
+      - ./admin/dist:/srv/admin:ro
+      - uploads:/srv/uploads:ro
+      - caddy_data:/data
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  caddy_data:
+  uploads:
