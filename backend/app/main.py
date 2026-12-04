@@ -4,6 +4,10 @@ from app.config import production_problems, settings
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+
 ## docker compose logs for these logs
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
