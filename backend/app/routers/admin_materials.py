@@ -10,7 +10,7 @@ from app.audit import audit
 from app.config import settings
 from app.db import get_session
 from app.deps import current_staff
-from app.event_utils import material_url
+from app.utils.events import material_url
 from app.models import ActorType, EventMaterial, MaterialKind, Staff
 from app.routers.admin_events import _load
 from app.routers.auth import client_ip

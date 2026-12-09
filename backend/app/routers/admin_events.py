@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.audit import audit
 from app.db import get_session
 from app.deps import current_staff, require_roles
-from app.event_utils import active_count_subquery, admin_detail, summary
+from app.utils.events import active_count_subquery, admin_detail, summary
 from app.models import (
     ActorType, Candidate, Event, EventCoordinator, EventPrize, Registration,
     RegistrationMember, RegistrationStatus, Staff, StaffRole, Team,

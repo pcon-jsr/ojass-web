@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
 from app.deps import current_candidate
-from app.fees import fee_for
+from app.utils.fees import fee_for
 from app.models import Candidate, Payment, PaymentStatus, PointsLedger
 from app.schemas.auth import MeOut
 

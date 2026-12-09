@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.event_utils import registered_count
+from app.utils.events import registered_count
 from app.models import (
     Candidate, Event, EventStatus, MemberStatus, Registration, RegistrationMember,
     RegistrationStatus, Team, TeamMember, TeamStatus,

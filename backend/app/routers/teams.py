@@ -11,7 +11,7 @@ from app.config import settings
 from app.db import get_session
 from app.deps import current_candidate
 from app.email import send_email
-from app.event_utils import active_count_subquery, summary
+from app.utils.events import active_count_subquery, summary
 from app.models import (
     Candidate, Event, EventStatus, MemberStatus, Registration, RegistrationMember,
     RegistrationStatus, Team, TeamMember, TeamStatus,
@@ -29,7 +29,7 @@ from app.schemas.teams import (
     TeamRename,
     TeamSummaryOut,
 )
-from app.team_utils import active_members, team_event_problems
+from app.utils.teams import active_members, team_event_problems
 
 router = APIRouter(tags=["teams"])
 

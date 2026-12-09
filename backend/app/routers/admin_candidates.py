@@ -17,7 +17,7 @@ from app.schemas.admin import (
     PaymentBrief,
     RegistrationBrief,
 )
-from app.textutils import like_escape
+from app.utils.text import like_escape
 
 router = APIRouter(prefix="/admin/candidates", tags=["admin-candidates"])
 

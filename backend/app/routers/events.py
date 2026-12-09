@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
 from app.deps import current_candidate
-from app.event_utils import active_count_subquery, detail, registered_count, summary
+from app.utils.events import active_count_subquery, detail, registered_count, summary
 from app.models import (
     Candidate, Event, EventCategory, EventStatus, Registration, RegistrationMember,
     RegistrationStatus, Team,

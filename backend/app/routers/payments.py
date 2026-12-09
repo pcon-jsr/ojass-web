@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import ratelimit
 from app.db import get_session
 from app.deps import current_candidate
-from app.fees import fee_for
+from app.utils.fees import fee_for
 from app.email import send_email
 from app.models import Candidate, Payment, PaymentStatus
 from app.payments.gateway import GatewayError, RazorpayGateway, get_gateway
