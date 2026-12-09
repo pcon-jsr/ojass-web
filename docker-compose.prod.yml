@@ -1,0 +1,24 @@
+
+services:
+  api:
+    environment:
+      ENV: prod
+
+  proxy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+      HSTS_VALUE: ${HSTS_VALUE:-max-age=31536000}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./frontend/dist:/srv/web:ro
+      - ./admin/dist:/srv/admin:ro
+      - uploads:/srv/uploads:ro
+      - caddy_data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

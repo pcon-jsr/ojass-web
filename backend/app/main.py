@@ -1,5 +1,7 @@
 import logging
-from app.config import production_problems, settings
+# from app.config import production_problems, settings
+from app.config import settings
+from app.db import get_session
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -29,7 +31,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-## ADD_tulululuters
+## ADD_tulululuters <3<3 hehe
 
 @app.get("/health")
 async def health() -> dict:
