@@ -1,5 +1,4 @@
 import logging
-# from app.config import production_problems, settings
 from app.config import settings
 from app.db import get_session
 
@@ -9,6 +8,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+## roumtesss by ayusss
+from app.routers import (
+    admin_auth, admin_candidates, admin_checkin, admin_events, admin_materials,
+    admin_overview, admin_payments, admin_results, admin_staff,
+    auth, events, me, payments, results, teams,
+)
 
 ## docker compose logs for these logs
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -30,6 +35,16 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# candidate-facing
+for r in (auth, me, events, teams, payments, results):
+    app.include_router(r.router)
+
+# staff-facing
+for r in (admin_auth, admin_events, admin_materials, admin_checkin, admin_candidates,
+          admin_payments, admin_staff, admin_overview, admin_results):
+    app.include_router(r.router)
+
 
 ## ADD_tulululuters <3<3 hehe
 
