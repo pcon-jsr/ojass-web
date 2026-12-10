@@ -10,10 +10,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 ## roumtesss by ayusss
 from app.routers import (
-    admin_auth, admin_candidates, admin_checkin, admin_events, admin_materials,
-    admin_overview, admin_payments, admin_results, admin_staff,
-    auth, events, me, payments, results, teams,
+    accommodation, admin_accommodation, admin_auth, admin_candidates, admin_checkin, admin_events,
+    admin_materials, admin_overview, admin_payments, admin_results, admin_sponsors, admin_staff,
+    auth, events, me, payments, results, sponsors, teams,
 )
+
 
 ## docker compose logs for these logs
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -37,16 +38,23 @@ app.add_middleware(
 )
 
 # candidate-facing
-for r in (auth, me, events, teams, payments, results):
+for r in (auth, me, events, teams, payments, results, sponsors, accommodation):
     app.include_router(r.router)
 
 # staff-facing
+
 for r in (admin_auth, admin_events, admin_materials, admin_checkin, admin_candidates,
-          admin_payments, admin_staff, admin_overview, admin_results):
+          admin_payments, admin_staff, admin_overview, admin_results, admin_sponsors,
+          admin_accommodation):
     app.include_router(r.router)
 
 
 ## ADD_tulululuters <3<3 hehe
+
+@app.get("/")
+async def home():
+    return "Ojass'27 Backend API"
+
 
 @app.get("/health")
 async def health() -> dict:
