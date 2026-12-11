@@ -37,23 +37,22 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# candidate-facing
-for r in (auth, me, events, teams, payments, results, sponsors, accommodation):
-    app.include_router(r.router)
+## ADD_tulululuters <3<3 hehe
 
 # staff-facing
-
 for r in (admin_auth, admin_events, admin_materials, admin_checkin, admin_candidates,
           admin_payments, admin_staff, admin_overview, admin_results, admin_sponsors,
           admin_accommodation):
     app.include_router(r.router)
 
+# candidate-facing
+for r in (auth, me, events, teams, payments, results, sponsors, accommodation):
+    app.include_router(r.router)
 
-## ADD_tulululuters <3<3 hehe
 
 @app.get("/")
 async def home():
-    return "Ojass'27 Backend API"
+    return "Ojass'27 Backend API - Refer to http://localhost:8000/docs for API docs."
 
 
 @app.get("/health")

@@ -35,14 +35,27 @@ docker compose -f docker-compose.yml \
 -f docker-compose.prod.yml up -d --build
 ```
 
-### Accessing Services
+---
 
 | Service | URL |
 |---|---|
-| Frontend | As configured in your development setup |
 | Backend API | http://localhost:8000 |
 | Swagger UI | http://localhost:8000/docs |
-| ReDoc | http://localhost:8000/redoc |
-| PostgreSQL | localhost:5432 |
 
-Swagger documentation is available when the backend environment is configured as `dev`.
+Swagger api documentation is available when the backend environment is configured as `dev`.
+
+---
+
+## Database
+
+### Initialization
+
+```bash
+docker compose exec api python -m app.init_db
+```
+
+20 tables will be created.
+
+You may either view the data in DBeaver(GUI) or from the CLI itself.
+
+Refer to the DB credentials from .env.
