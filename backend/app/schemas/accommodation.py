@@ -29,7 +29,6 @@ class AccommodationScanOut(BaseModel):
     username: str
     ojass_id: str | None
     college: str
-    phone: str | None
     hostel: str | None
     room_number: str | None
     notes: str | None

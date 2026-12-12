@@ -9,7 +9,7 @@ from app.config import settings
 from app.db import get_session
 from app.deps import current_candidate
 from app.models import Accommodation, Candidate, Payment, PaymentStatus
-from app.schemas.accommodation import MyAccommodationOut
+from app.schemas.accommodation import MyAccommodationOut, AccommodationScanOut
 
 router = APIRouter(tags=["accommodation"])
 
@@ -44,4 +44,37 @@ async def my_accommodation(c: Candidate = Depends(current_candidate), db: AsyncS
     return MyAccommodationOut(
         allotted=bool(acc.room_number), hostel=acc.hostel, room_number=acc.room_number,
         qr_token=acc.qr_token, qr_payload=qr_payload(acc.qr_token),
+    )
+
+
+@router.get(
+    "/accommodation/scan/{token}",
+    response_model=AccommodationScanOut,
+)
+async def scan(
+        token: str,
+        db: AsyncSession = Depends(get_session),
+):
+    """Public endpoint: anyone with the QR code can view accommodation details."""
+
+    res = (await db.execute(
+        select(Candidate, Accommodation)
+        .join(Accommodation, Accommodation.candidate_id == Candidate.id)
+        .where(Accommodation.qr_token == token)
+    )).first()
+
+    if res is None:
+        raise HTTPException(status_code=404, detail="Unknown QR code")
+
+    c, a = res
+
+    return AccommodationScanOut(
+        allotted=bool(a.room_number),
+        name=c.name,
+        username=c.username,
+        ojass_id=c.ojass_id,
+        college=c.college,
+        hostel=a.hostel,
+        room_number=a.room_number,
+        notes=a.notes,
     )
