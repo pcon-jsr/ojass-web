@@ -1,11 +1,21 @@
 import logging
-from app.config import production_problems, settings
+from app.config import settings
+from app.db import get_session
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
+
+## roumtesss by ayusss
+from app.routers import (
+    accommodation, admin_accommodation, admin_auth, admin_candidates, admin_checkin, admin_events,
+    admin_materials, admin_overview, admin_payments, admin_results, admin_sponsors, admin_staff,
+    auth, events, me, payments, results, sponsors, teams,
+)
 
 
 ## docker compose logs for these logs
@@ -29,7 +39,33 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-## ADD_tulululuters
+@app.exception_handler(DBAPIError)
+async def bad_database_input(request: Request, exc: DBAPIError):
+    """Values PostgreSQL cannot store (NUL bytes, numbers too large) are the caller's mistake, not a crash."""
+    code = getattr(exc.orig, "sqlstate", None) or ""
+    if not code.startswith("22"):  # class 22 = "data exception"; anything else is a real error
+        raise exc
+    logging.getLogger("app").warning("rejected input on %s: %s", request.url.path, exc.orig)
+    return JSONResponse(status_code=422, content={"detail": "Invalid input"})
+
+
+## ADD_tulululuters <3<3 hehe
+
+# staff-facing
+for r in (admin_auth, admin_events, admin_materials, admin_checkin, admin_candidates,
+          admin_payments, admin_staff, admin_overview, admin_results, admin_sponsors,
+          admin_accommodation):
+    app.include_router(r.router)
+
+# candidate-facing
+for r in (auth, me, events, teams, payments, results, sponsors, accommodation):
+    app.include_router(r.router)
+
+
+@app.get("/")
+async def home():
+    return "Ojass'27 Backend API - Refer to http://localhost:8000/docs for API docs."
+
 
 @app.get("/health")
 async def health() -> dict:

@@ -3,6 +3,23 @@ from functools import lru_cache
 from pydantic import Field
 from pydantic_settings import BaseSettings
 
+HOST_EMAIL_DOMAIN = "nitjsr.ac.in"
+HOST_COLLEGE_NAME = "National Institute of Technology Jamshedpur"
+
+def _norm(s: str) -> str:
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", s.lower()).split())
+
+_HOST_ALIASES = {
+    _norm(a) for a in (
+        HOST_COLLEGE_NAME, "NIT Jamshedpur", "NIT Jamshedpur Jharkhand", "NIT JSR",
+        "NITJSR", "NITJ", "NIT-Jamshedpur", "National Institute of Technology, Jamshedpur",
+    )
+}
+
+def is_host_college_name(name: str) -> bool:
+    """True if a typed college name means the host college (so those students must use their institute email)."""
+    return _norm(name) in _HOST_ALIASES
+
 class Settings(BaseSettings):
     database_url: str
     env: str = "dev"  # dev | prod | test

@@ -154,8 +154,8 @@ async def signup_complete(body: SignupCompleteIn, request: Request, db: AsyncSes
 async def login(body: LoginIn, request: Request, db: AsyncSession = Depends(get_session)):
     ident = body.identifier.strip().lower()
     ip = client_ip(request)
-    if await ratelimit.too_many(db, f"login:{ident}", 5, 900) or \
-            await ratelimit.too_many(db, f"loginip:{ip}", 30, 900):
+    attempt = await ratelimit.reserve(db, {f"login:{ident}": 5, f"loginip:{ip}": 30}, 900)
+    if attempt is None:
         raise TOO_MANY
 
     candidate = await db.scalar(
@@ -166,9 +166,9 @@ async def login(body: LoginIn, request: Request, db: AsyncSession = Depends(get_
     )
     password_ok = await verify_password(candidate.password_hash if candidate else DUMMY_HASH, body.password)
     if candidate is None or not password_ok or not candidate.is_active:
-        await ratelimit.record(db, f"login:{ident}", f"loginip:{ip}")  # failures only
         raise HTTPException(status_code=401, detail="Invalid username/email or password")
 
+    await ratelimit.release(db, attempt)  # only failures count
     raw = new_token()
     expires = now() + timedelta(days=settings.session_days)
     db.add(AuthSession(candidate_id=candidate.id, token_hash=hash_token(raw), expires_at=expires))
@@ -218,6 +218,13 @@ async def forgot_password(
 
 @router.post("/reset-password", response_model=MessageOut)
 async def reset_password(body: ResetPasswordIn, db: AsyncSession = Depends(get_session)):
+    # Lock the account first, so two reset links used at the same moment run one after the other.
+    await db.execute(
+        select(Candidate.id)
+        .join(EmailToken, EmailToken.candidate_id == Candidate.id)
+        .where(EmailToken.token_hash == hash_token(body.token))
+        .with_for_update(of=Candidate)
+    )
     token = await db.scalar(
         select(EmailToken).where(
             EmailToken.token_hash == hash_token(body.token),
@@ -228,7 +235,14 @@ async def reset_password(body: ResetPasswordIn, db: AsyncSession = Depends(get_s
     )
     if token is None:
         raise HTTPException(status_code=400, detail="Invalid or expired link")
-    token.used_at = now()
+    # this also cancels every older or newer reset link for the account
+    await db.execute(
+        update(EmailToken).where(
+            EmailToken.candidate_id == token.candidate_id,
+            EmailToken.purpose == TokenPurpose.RESET_PASSWORD,
+            EmailToken.used_at.is_(None),
+        ).values(used_at=now())
+    )
     await db.execute(
         update(Candidate).where(Candidate.id == token.candidate_id)
         .values(password_hash=await hash_password(body.new_password), email_verified=True)

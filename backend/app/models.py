@@ -21,6 +21,9 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
+from sqlalchemy import Sequence
+
+ojass_id_seq = Sequence("ojass_id_seq", metadata=Base.metadata)
 
 def _enum(e: type[enum.Enum]) -> Enum:
     # stored as VARCHAR + CHECK, so adding values later is a simple migration
@@ -363,3 +366,43 @@ class EventMaterial(Base):
     size: Mapped[int] = mapped_column(Integer)
     uploaded_by: Mapped[int] = mapped_column(ForeignKey("staff.id"))
     created_at: Mapped[datetime] = _created()
+
+
+class SponsorTier(str, enum.Enum):
+    TITLE = "TITLE"
+    PLATINUM = "PLATINUM"
+    GOLD = "GOLD"
+    SILVER = "SILVER"
+    PARTNER = "PARTNER"
+
+
+class Sponsor(Base):
+    __tablename__ = "sponsor"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(120))
+    tier: Mapped[SponsorTier] = mapped_column(_enum(SponsorTier))
+    website_url: Mapped[str | None] = mapped_column(Text)
+    logo_file: Mapped[str | None] = mapped_column(String(80))  # file name inside uploads/sponsors
+    display_order: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
+    is_visible: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"))
+    created_at: Mapped[datetime] = _created()
+    updated_at: Mapped[datetime] = _updated()
+
+
+class Accommodation(Base):
+    """Hostel room for an outside-college candidate. The row also holds the QR token, so it exists
+    (with no room yet) as soon as the candidate first opens their pass."""
+
+    __tablename__ = "accommodation"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    candidate_id: Mapped[int] = mapped_column(ForeignKey("candidate.id"), unique=True)
+    qr_token: Mapped[str] = mapped_column(String(32), unique=True)
+    hostel: Mapped[str | None] = mapped_column(String(60))
+    room_number: Mapped[str | None] = mapped_column(String(20))
+    notes: Mapped[str | None] = mapped_column(String(200))
+    allotted_by: Mapped[int | None] = mapped_column(ForeignKey("staff.id"))
+    allotted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = _created()
+    updated_at: Mapped[datetime] = _updated()

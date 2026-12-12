@@ -44,6 +44,8 @@ async def create_staff(body: StaffCreate, request: Request, staff: Staff = Depen
 @router.patch("/staff/{staff_id}", response_model=StaffOut)
 async def update_staff(staff_id: int, body: StaffPatch, request: Request, staff: Staff = Depends(SUPER),
                        db: AsyncSession = Depends(get_session)):
+    # One staff update at a time, so the "at least one SUPERADMIN" count below cannot be raced.
+    await db.execute(select(func.pg_advisory_xact_lock(func.hashtext("staff-update"))))
     target = await db.scalar(select(Staff).where(Staff.id == staff_id).with_for_update())
     if target is None:
         raise HTTPException(status_code=404, detail="Staff member not found")
