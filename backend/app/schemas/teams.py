@@ -24,6 +24,11 @@ class TeamCreate(BaseModel):
 class TeamRename(BaseModel):
     name: str = Field(min_length=2, max_length=80)
 
+    @field_validator("name", mode="before")
+    @classmethod
+    def strip(cls, v):
+        return v.strip() if isinstance(v, str) else v
+
 
 class InviteIn(BaseModel):
     username: str = Field(pattern=r"^[a-z0-9_]{3,30}$")

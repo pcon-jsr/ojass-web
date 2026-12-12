@@ -2,10 +2,12 @@ import logging
 from app.config import settings
 from app.db import get_session
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 ## roumtesss by ayusss
@@ -36,6 +38,16 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.exception_handler(DBAPIError)
+async def bad_database_input(request: Request, exc: DBAPIError):
+    """Values PostgreSQL cannot store (NUL bytes, numbers too large) are the caller's mistake, not a crash."""
+    code = getattr(exc.orig, "sqlstate", None) or ""
+    if not code.startswith("22"):  # class 22 = "data exception"; anything else is a real error
+        raise exc
+    logging.getLogger("app").warning("rejected input on %s: %s", request.url.path, exc.orig)
+    return JSONResponse(status_code=422, content={"detail": "Invalid input"})
+
 
 ## ADD_tulululuters <3<3 hehe
 

@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.audit import audit
 from app.db import get_session
-from app.deps import current_staff, require_roles
+from app.deps import require_roles
 from app.models import (
     Accommodation, ActorType, Candidate, Payment, PaymentStatus, Staff, StaffRole,
 )
@@ -14,10 +14,12 @@ import secrets
 from app.routers.accommodation import is_paid
 from app.routers.auth import client_ip, now
 from app.schemas.accommodation import AccommodationRow, RoomAllotIn
+from app.utils.text import like_escape
 
 router = APIRouter(tags=["admin-accommodation"])
 
 WRITE = require_roles(StaffRole.SUPERADMIN, StaffRole.DESK_VOLUNTEER)
+READ = require_roles(StaffRole.SUPERADMIN, StaffRole.DESK_VOLUNTEER, StaffRole.VIEWER)
 
 
 def to_row(c: Candidate, a: Accommodation | None) -> AccommodationRow:
@@ -36,7 +38,7 @@ async def list_accommodation(
         assigned: bool | None = None,  # false = paid outside candidates still waiting for a room
         limit: int = Query(default=50, ge=1, le=200),
         offset: int = Query(default=0, ge=0),
-        staff: Staff = Depends(current_staff),
+        staff: Staff = Depends(READ),
         db: AsyncSession = Depends(get_session),
 ):
     stmt = (
@@ -55,9 +57,9 @@ async def list_accommodation(
     if hostel:
         stmt = stmt.where(Accommodation.hostel == hostel.strip())
     if q and q.strip():
-        like = f"%{q.strip()}%"
-        stmt = stmt.where(or_(Candidate.name.ilike(like), Candidate.username.ilike(like),
-                              Candidate.email.ilike(like), Candidate.ojass_id.ilike(like)))
+        like = f"%{like_escape(q.strip())}%"
+        stmt = stmt.where(or_(*(col.ilike(like, escape="\\")
+                                for col in (Candidate.name, Candidate.username, Candidate.email, Candidate.ojass_id))))
     rows = (await db.execute(stmt.order_by(Candidate.id).limit(limit).offset(offset))).all()
     return [to_row(c, a) for c, a in rows]
 

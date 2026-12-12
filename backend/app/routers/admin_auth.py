@@ -27,17 +27,18 @@ def staff_out(s: Staff) -> StaffOut:
 async def staff_login(body: LoginIn, request: Request, db: AsyncSession = Depends(get_session)):
     ident = body.identifier.strip().lower()
     ip = client_ip(request)
-    if await ratelimit.too_many(db, f"stafflogin:{ident}", 5, 900) or \
-            await ratelimit.too_many(db, f"staffloginip:{ip}", 20, 900):
+    attempt = await ratelimit.reserve(db, {f"stafflogin:{ident}": 5, f"staffloginip:{ip}": 20}, 900)
+    if attempt is None:
         raise TOO_MANY
 
     staff = await db.scalar(select(Staff).where(Staff.username == ident))
     ok = await verify_password(staff.password_hash if staff else DUMMY_HASH, body.password)
     if staff is None or not ok or not staff.is_active:
         audit(db, action="staff.login_failed", entity="staff", entity_id=ident[:40], ip=ip)
-        await ratelimit.record(db, f"stafflogin:{ident}", f"staffloginip:{ip}")  # also saves the audit row
+        await db.commit()  # saves the audit row
         raise HTTPException(status_code=401, detail="Invalid username/email or password")
 
+    await ratelimit.release(db, attempt)  # only failures count
     raw = new_token()
     expires = now() + timedelta(hours=settings.staff_session_hours)
     db.add(StaffSession(staff_id=staff.id, token_hash=hash_token(raw), expires_at=expires))

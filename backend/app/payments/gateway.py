@@ -49,14 +49,14 @@ class RazorpayGateway:
     def verify_checkout_signature(self, order_id: str, payment_id: str, signature: str) -> bool:
         """The signature Razorpay Checkout hands the browser: HMAC of order_id|payment_id with the key secret."""
         expected = hmac.new(self._key_secret.encode(), f"{order_id}|{payment_id}".encode(), hashlib.sha256).hexdigest()
-        return hmac.compare_digest(expected, signature or "")
+        return hmac.compare_digest(expected.encode(), (signature or "").encode(errors="replace"))
 
     def verify_webhook(self, body: bytes, signature: str) -> bool:
         """The signature is HMAC-SHA256 of the RAW request body with the webhook secret."""
         if not self._webhook_secret or not signature:
             return False
         expected = hmac.new(self._webhook_secret.encode(), body, hashlib.sha256).hexdigest()
-        return hmac.compare_digest(expected, signature)
+        return hmac.compare_digest(expected.encode(), signature.encode(errors="replace"))
 
 def get_gateway() -> RazorpayGateway:
     if not (settings.razorpay_key_id and settings.razorpay_key_secret):

@@ -114,6 +114,7 @@ async def create_team(body: TeamCreate, c: Candidate = Depends(current_candidate
         raise HTTPException(status_code=403, detail="Verify your email first")
     if c.ojass_id is None:
         raise HTTPException(status_code=403, detail="Complete your payment before creating a team")
+    await db.execute(select(Candidate.id).where(Candidate.id == c.id).with_for_update())
     led = await db.scalar(select(func.count()).select_from(Team).where(
         Team.leader_id == c.id, Team.status == TeamStatus.ACTIVE))
     if (led or 0) >= MAX_TEAMS_LED:

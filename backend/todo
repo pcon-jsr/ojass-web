@@ -1,3 +1,0 @@
-
-creating first superadmin
-docker compose exec api python -m app.create_staff --username admin --role SUPERADMIN
