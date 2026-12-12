@@ -12,6 +12,6 @@ venv
 
 .idea
 *.swp
-test/
+
 backups/
 .coverage

@@ -4,7 +4,7 @@
 set -Eeuo pipefail
 umask 077   # backups hold emails, phones and password hashes: owner-only
 
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 BACKUP_DIR="${1:-${BACKUP_DIR:-$REPO_DIR/backups}}"
 KEEP_DAYS="${KEEP_DAYS:-14}"
 COMPOSE=(docker compose -f "$REPO_DIR/docker-compose.yml")
