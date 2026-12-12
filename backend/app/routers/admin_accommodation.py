@@ -13,7 +13,7 @@ import secrets
 
 from app.routers.accommodation import is_paid
 from app.routers.auth import client_ip, now
-from app.schemas.accommodation import AccommodationRow, AccommodationScanOut, RoomAllotIn
+from app.schemas.accommodation import AccommodationRow, RoomAllotIn
 
 router = APIRouter(tags=["admin-accommodation"])
 
@@ -107,20 +107,3 @@ async def remove_room(
           actor_type=ActorType.STAFF, actor_id=staff.id, ip=client_ip(request))
     await db.commit()
     return Response(status_code=204)
-
-
-@router.get("/admin/accommodation/scan/{token}", response_model=AccommodationScanOut)
-async def scan(token: str, staff: Staff = Depends(current_staff), db: AsyncSession = Depends(get_session)):
-    """Staff scan a candidate's QR code to see their room."""
-    res = (await db.execute(
-        select(Candidate, Accommodation)
-        .join(Accommodation, Accommodation.candidate_id == Candidate.id)
-        .where(Accommodation.qr_token == token)
-    )).first()
-    if res is None:
-        raise HTTPException(status_code=404, detail="Unknown QR code")
-    c, a = res
-    return AccommodationScanOut(
-        allotted=bool(a.room_number), name=c.name, username=c.username, ojass_id=c.ojass_id,
-        college=c.college, phone=c.phone, hostel=a.hostel, room_number=a.room_number, notes=a.notes,
-    )

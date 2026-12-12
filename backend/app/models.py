@@ -21,6 +21,9 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
+from sqlalchemy import Sequence
+
+ojass_id_seq = Sequence("ojass_id_seq", metadata=Base.metadata)
 
 def _enum(e: type[enum.Enum]) -> Enum:
     # stored as VARCHAR + CHECK, so adding values later is a simple migration
