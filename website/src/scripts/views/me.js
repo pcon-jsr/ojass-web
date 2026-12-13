@@ -30,7 +30,10 @@ async function pay() {
                 go('/me');
                 notice('Payment received.');
             } catch (e) {
-                notice(`${e.message} Refresh this page in a minute before paying again.`, true);
+                notice(
+                    `${e.message} Refresh this page in a minute before paying again.`,
+                    'warning',
+                );
             }
         },
     }).open();

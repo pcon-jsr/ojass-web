@@ -87,18 +87,29 @@ export const table = (head, rows, empty = 'Nothing here yet.') => {
 export const title = (main, sub) =>
     el('div', { class: 'title' }, el('h1', {}, main), sub && el('p', {}, sub));
 export const num = (i) => String(i + 1).padStart(2, '0');
-// popup at the top right; click it to dismiss
-export function notice(text, error = false) {
+const TOASTS = {
+    success: 'Success!',
+    info: 'Heads up!',
+    warning: 'Warning!',
+    error: 'Something went wrong!',
+};
+
+// popup at the top right. type: 'success', 'info', 'warning' or 'error' (true also means error)
+export function notice(text, type = 'success') {
     if (!text) return;
+    if (type === true) type = 'error';
+    const close = el('button', { type: 'button', 'aria-label': 'Close message' }, '×');
     const t = el(
-        'button',
-        { type: 'button', class: error ? 'toast error' : 'toast', role: error ? 'alert' : null },
-        text,
+        'div',
+        { class: `toast ${type}`, role: type === 'error' ? 'alert' : 'status' },
+        el('i', { 'aria-hidden': 'true' }),
+        el('div', {}, el('strong', {}, TOASTS[type]), el('span', {}, text)),
+        close,
     );
-    t.onclick = () => t.remove();
+    close.onclick = () => t.remove();
     // an open popup covers the page, so show the message inside it
     (document.querySelector('dialog[open]') || document.getElementById('notice')).append(t);
-    setTimeout(() => t.remove(), error ? 9000 : 6000);
+    setTimeout(() => t.remove(), type === 'error' || type === 'warning' ? 9000 : 6000);
 }
 // replace: true is for redirects, so that the Back button does not loop
 export function go(path, { replace = false } = {}) {

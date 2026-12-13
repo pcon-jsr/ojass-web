@@ -13,7 +13,7 @@ const emailPage = (title, path, label) => (root) =>
     root.append(
         el('h1', { class: 'auth' }, title),
         form([email], label, async (d, f) => {
-            notice((await api(path, d)).message);
+            notice((await api(path, d)).message, 'info');
             f.reset();
         }),
     );
