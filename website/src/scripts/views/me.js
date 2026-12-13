@@ -1,5 +1,5 @@
 import QRCode from 'qrcode';
-import { api, el, link, rows, title, date, button, notice, go, rupees, state } from '../lib.js';
+import { api, el, link, table, title, date, button, notice, go, rupees, state } from '../lib.js';
 
 const checkout = () =>
     new Promise((ok, fail) => {
@@ -30,7 +30,7 @@ async function pay() {
                 go('/me');
                 notice('Payment received.');
             } catch (e) {
-                notice(`${e.message} Refresh this page in a minute before paying again.`);
+                notice(`${e.message} Refresh this page in a minute before paying again.`, true);
             }
         },
     }).open();
@@ -48,14 +48,18 @@ export async function me(root) {
             `@${m.username}, ${m.college}. ${m.points} points.`,
         ),
         el('p', {}, !m.paid && button(`Pay ${rupees(m.fee_paise)}`, pay)),
-        m.is_nitjsr &&
-        el(
-            'p',
-            {},
-            'Stay is only for students from other colleges, so it is not in your menu.',
-        ),
+        // spread, because append() would print a bare false on the page
+        ...(m.is_nitjsr
+            ? [
+                el(
+                    'p',
+                    {},
+                    'Stay is only for students from other colleges, so it is not in your menu.',
+                ),
+            ]
+            : []),
         el('h2', {}, 'My events'),
-        rows(
+        table(
             ['Event', 'Starts', 'Team', 'Status'],
             regs.map((r) => [
                 link(r.event.name, `/events/${r.event.slug}`),

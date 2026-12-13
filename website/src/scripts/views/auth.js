@@ -11,7 +11,7 @@ const enter = (data) => {
 };
 const emailPage = (title, path, label) => (root) =>
     root.append(
-        el('h1', {}, title),
+        el('h1', { class: 'auth' }, title),
         form([email], label, async (d, f) => {
             notice((await api(path, d)).message);
             f.reset();
@@ -40,7 +40,21 @@ export const login = (root) =>
 export const signup = emailPage('Create your account', '/auth/signup/start', 'Email me a link');
 export const forgot = emailPage('Reset your password', '/auth/forgot-password', 'Email me a link');
 
+// the signup and reset pages only work from the link in the email
+const badLink = (root, href) =>
+    root.append(
+        el('h1', { class: 'auth' }, 'This link is incomplete'),
+        el(
+            'p',
+            {},
+            'Open the full link from your email, or ',
+            link('ask for a new one', href),
+            '.',
+        ),
+    );
+
 export function complete(root) {
+    if (!param()) return badLink(root, '/signup');
     const opt = { required: false };
     root.append(
         el('h1', { class: 'auth' }, 'Finish signing up'),
@@ -74,7 +88,8 @@ export function complete(root) {
         ),
     );
 }
-export const reset = (root) =>
+export const reset = (root) => {
+    if (!param()) return badLink(root, '/forgot-password');
     root.append(
         el('h1', { class: 'auth' }, 'Choose a new password'),
         form([['new_password', 'New password', password[2]]], 'Save password', async (d) => {
@@ -85,3 +100,4 @@ export const reset = (root) =>
             notice(out.message);
         }),
     );
+};

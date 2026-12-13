@@ -1,4 +1,4 @@
-import { api, el, link, token, setToken, state, go, notice, button } from './lib.js';
+import { api, el, link, token, setToken, state, go, notice, button, closePopups } from './lib.js';
 import * as a from './views/auth.js';
 import * as p from './views/public.js';
 import * as u from './views/me.js';
@@ -51,9 +51,10 @@ async function render() {
         }
     }
     menu(false);
+    closePopups();
     if (token() && !state.me) state.me = await api('/me').catch(() => null);
     if (current !== version) return;
-    if (found?.[2] && !token()) return go('/login');
+    if (found?.[2] && !token()) return go('/login', { replace: true });
 
     const items = [
         ['Events', '/events'],
@@ -96,7 +97,7 @@ async function render() {
         await found[1](root, param);
     } catch (e) {
         if (current !== version) return;
-        if (e.status === 401) return go('/login');
+        if (e.status === 401) return go('/login', { replace: true });
         notice(e.message, true);
     }
 }

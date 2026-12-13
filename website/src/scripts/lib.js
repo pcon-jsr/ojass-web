@@ -49,40 +49,41 @@ export const list = (items, row, empty = 'Nothing here yet.') =>
         )
         : el('p', {}, empty);
 // head: column titles; rows: arrays of cells
-export const table = (head, rows, empty = 'Nothing here yet.') =>
-    rows.length
-        ? el(
-            'div',
-            { class: 'scroll' },
+// every table starts with a serial number column, unless its first column is already a rank
+export const table = (head, rows, empty = 'Nothing here yet.') => {
+    if (!rows.length) return el('p', { class: 'empty' }, empty);
+    const numbered = head[0] !== 'Rank';
+    const columns = numbered ? ['no.', ...head] : head;
+    const body = numbered ? rows.map((r, i) => [String(i + 1).padStart(2, '0'), ...r]) : rows;
+    return el(
+        'div',
+        { class: 'scroll' },
+        el(
+            'table',
+            {},
             el(
-                'table',
+                'thead',
                 {},
                 el(
-                    'thead',
+                    'tr',
                     {},
+                    columns.map((h) => el('th', { scope: 'col' }, h)),
+                ),
+            ),
+            el(
+                'tbody',
+                {},
+                body.map((r) =>
                     el(
                         'tr',
                         {},
-                        head.map((h) => el('th', { scope: 'col' }, h)),
-                    ),
-                ),
-                el(
-                    'tbody',
-                    {},
-                    rows.map((r) =>
-                        el(
-                            'tr',
-                            {},
-                            r.map((c) => el('td', {}, c)),
-                        ),
+                        r.map((c) => el('td', {}, c)),
                     ),
                 ),
             ),
-        )
-        : el('p', { class: 'empty' }, empty);
-// stacked rows for short lists that are not tabular data
-export const rows = (_, data, empty) =>
-    list(data, (r) => [el('strong', {}, r[0]), ...r.slice(1).map((c) => el('span', {}, c))], empty);
+        ),
+    );
+};
 export const title = (main, sub) =>
     el('div', { class: 'title' }, el('h1', {}, main), sub && el('p', {}, sub));
 export const num = (i) => String(i + 1).padStart(2, '0');
@@ -95,19 +96,25 @@ export function notice(text, error = false) {
         text,
     );
     t.onclick = () => t.remove();
-    document.getElementById('notice').append(t);
+    // an open popup covers the page, so show the message inside it
+    (document.querySelector('dialog[open]') || document.getElementById('notice')).append(t);
     setTimeout(() => t.remove(), error ? 9000 : 6000);
 }
-export function go(path) {
-    history.pushState(null, '', path);
+// replace: true is for redirects, so that the Back button does not loop
+export function go(path, { replace = false } = {}) {
+    history[replace ? 'replaceState' : 'pushState'](null, '', path);
+    scrollTo(0, 0);
     dispatchEvent(new Event('popstate'));
 }
+// draw the current page again, without a new history entry
+export const refresh = () => dispatchEvent(new Event('popstate'));
 export async function run(control, fn) {
     control.disabled = true;
     try {
         await fn();
     } catch (e) {
         notice(e.message, true);
+        if (e.status === 401 && !token()) go('/login'); // session expired
     } finally {
         control.disabled = false;
     }
@@ -146,4 +153,42 @@ export function form(fields, label, submit) {
         );
     };
     return f;
+}
+
+export function closePopups() {
+    document.querySelectorAll('dialog').forEach((d) => {
+        d.close();
+        d.remove();
+    });
+}
+
+export function popup(heading, ...content) {
+    const close = el('button', { type: 'button', class: 'plain' }, 'Close');
+    const d = el('dialog', { 'aria-label': heading }, el('h2', {}, heading), ...content, close);
+    close.onclick = () => d.close();
+    // click outside closes it. Keep the braces: an onclick that returns false
+    // cancels the click, which stops the form inside from submitting
+    d.onclick = (e) => {
+        if (e.target === d) d.close();
+    };
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d);
+    d.showModal();
+    return d;
+}
+
+// resolves to true only if the person presses the confirm button
+export const ask = (question, action) =>
+    new Promise((resolve) => {
+        const yes = el('button', { type: 'button' }, action);
+        const d = popup(question, yes);
+        yes.onclick = () => d.close('yes');
+        d.addEventListener('close', () => resolve(d.returnValue === 'yes'));
+    });
+
+// a button that opens a form in a popup
+export function popupForm(label, fields, submitLabel, submit) {
+    const open = el('button', { type: 'button' }, label);
+    open.onclick = () => popup(label, form(fields, submitLabel, submit));
+    return open;
 }

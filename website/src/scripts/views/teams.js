@@ -1,12 +1,25 @@
-import { api, el, link, rows, title, form, button, notice, go, state } from '../lib.js';
+import {
+    api,
+    el,
+    link,
+    table,
+    title,
+    button,
+    ask,
+    popupForm,
+    notice,
+    go,
+    refresh,
+    state,
+} from '../lib.js';
 
 const reload = (msg) => {
-    go(location.pathname);
+    refresh();
     if (msg) notice(msg);
 };
 const act = (text, path, method, msg = `${text}: done.`, to) =>
     button(text, async () => {
-        if (method === 'DELETE' && !confirm(`${text}?`)) return;
+        if (method === 'DELETE' && !(await ask(`${text}?`, text))) return;
         await api(path, null, method);
         if (to) {
             go(to);
@@ -21,10 +34,28 @@ const usernamePattern = {
 export async function teams(root) {
     const [mine, invites] = await Promise.all([api('/me/teams'), api('/me/invites')]);
     root.append(title('Teams', 'Invite friends and register together'));
+    root.append(
+        el(
+            'p',
+            { class: 'center' },
+            popupForm(
+                'Create a team',
+                [
+                    ['name', 'Team name', { minlength: 2 }],
+                    ['team_username', 'Team username', usernamePattern],
+                ],
+                'Create team',
+                async (d) => {
+                    go(`/teams/${(await api('/teams', d)).id}`);
+                    notice('Team created.');
+                },
+            ),
+        ),
+    );
     if (invites.length)
         root.append(
             el('h2', {}, 'Invites'),
-            rows(
+            table(
                 ['Team', 'Invited by', 'Reply'],
                 invites.map((i) => [
                     i.team_name,
@@ -40,26 +71,14 @@ export async function teams(root) {
             ),
         );
     root.append(
-        rows(
-            ['no.', 'Team', 'Members', 'Your role'],
+        table(
+            ['Team', 'Members', 'Your role'],
             mine.map((t) => [
                 link(t.name, `/teams/${t.id}`),
-                `${t.member_count} members`,
+                t.member_count,
                 t.is_leader ? 'Leader' : 'Member',
             ]),
             'You are not in a team.',
-        ),
-        el('h2', {}, 'Create a team'),
-        form(
-            [
-                ['name', 'Team name', { minlength: 2 }],
-                ['team_username', 'Team username', usernamePattern],
-            ],
-            'Create team',
-            async (d) => {
-                go(`/teams/${(await api('/teams', d)).id}`);
-                notice('Team created.');
-            },
         ),
     );
 }
@@ -71,48 +90,60 @@ export async function team(root, id) {
     root.append(
         title(t.name, 'Team'),
         el('h2', {}, 'Members'),
-        rows(
-            ['no.', 'Name', 'Username', 'Role', 'Action'],
-            t.members.map((m) => [
-                m.name,
-                `@${m.username}`,
-                m.is_leader ? 'Leader' : 'Member',
-                lead && !m.is_leader && act('Remove', `${base}/members/${m.username}`, 'DELETE'),
-            ]),
+        // people who accepted, then (for the leader) people who have not answered yet
+        table(
+            ['Name', 'Username', 'Status', 'Action'],
+            [
+                ...t.members.map((m) => [
+                    m.name,
+                    `@${m.username}`,
+                    m.is_leader ? 'Leader' : 'Accepted',
+                    lead &&
+                    !m.is_leader &&
+                    act('Remove', `${base}/members/${m.username}`, 'DELETE'),
+                ]),
+                ...t.pending_invites.map((p) => [
+                    p.name,
+                    `@${p.username}`,
+                    'Invited, waiting',
+                    act('Cancel invite', `${base}/members/${p.username}`, 'DELETE'),
+                ]),
+            ],
         ),
     );
     if (lead) {
         root.append(
-            rows(
-                ['Invited', 'Action'],
-                t.pending_invites.map((p) => [
-                    `@${p.username}`,
-                    act('Cancel invite', `${base}/members/${p.username}`, 'DELETE'),
-                ]),
-                'No pending invites.',
+            el(
+                'p',
+                { class: 'center' },
+                popupForm(
+                    'Invite member',
+                    [['username', 'Invite by username', usernamePattern]],
+                    'Send invite',
+                    async (d) => {
+                        await api(`${base}/invites`, d);
+                        reload('Invite sent.');
+                    },
+                ),
             ),
-            form(
-                [['username', 'Invite by username', usernamePattern]],
-                'Send invite',
-                async (d) => {
-                    await api(`${base}/invites`, d);
-                    reload('Invite sent.');
-                },
-            ),
-            el('h2', {}, 'Rename'),
-            form(
-                [['name', 'Team name', { minlength: 2, value: t.name }]],
-                'Save name',
-                async (d) => {
-                    await api(base, d, 'PATCH');
-                    reload('Saved.');
-                },
+            el(
+                'p',
+                { class: 'center' },
+                popupForm(
+                    'Rename team',
+                    [['name', 'Team name', { minlength: 2, value: t.name }]],
+                    'Save name',
+                    async (d) => {
+                        await api(base, d, 'PATCH');
+                        reload('Saved.');
+                    },
+                ),
             ),
         );
     }
     root.append(
         el('h2', {}, 'Registered events'),
-        rows(
+        table(
             ['Event', 'Note', 'Action'],
             t.events.map((e) => [
                 link(e.event_name, `/events/${e.event_slug}`),
@@ -124,7 +155,7 @@ export async function team(root, id) {
     if (lead)
         root.append(
             el('h2', {}, 'Open team events'),
-            rows(
+            table(
                 ['Event', 'Note', 'Action'],
                 (await api(`${base}/eligibility`))
                     .filter((x) => !x.registered)

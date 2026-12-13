@@ -1,4 +1,17 @@
-import { api, el, link, table, title, num, date, button, notice, go, state } from '../lib.js';
+import {
+    api,
+    el,
+    link,
+    table,
+    title,
+    num,
+    date,
+    button,
+    notice,
+    refresh,
+    state,
+    ask,
+} from '../lib.js';
 
 const external = (text, href) => el('a', { href, target: '_blank', rel: 'noopener' }, text);
 const eventCards = (items) =>
@@ -129,7 +142,7 @@ export async function events(root) {
 export async function event(root, slug) {
     const e = await api(`/events/${encodeURIComponent(slug)}`);
     const done = (msg) => {
-        go(location.pathname);
+        refresh();
         notice(msg);
     };
     let action = el('a', { class: 'cta', href: '/login' }, 'Log in to register');
@@ -140,6 +153,7 @@ export async function event(root, slug) {
         const path = `/events/${e.id}/registration`;
         action = mine
             ? button('Withdraw', async () => {
+                if (!(await ask(`Withdraw from ${e.name}?`, 'Withdraw'))) return;
                 await api(path, null, 'DELETE');
                 done('Withdrawn.');
             })
