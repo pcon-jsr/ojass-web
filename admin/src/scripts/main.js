@@ -55,6 +55,17 @@ function showApp() {
     render();
 }
 
+const navSelect = $('nav-select');
+navSelect.addEventListener('change', () => { location.hash = navSelect.value; });
+
+// mobile dropdown mirrors the visible nav links
+function syncNavSelect(view) {
+    navSelect.replaceChildren(...Array.from($('nav').querySelectorAll('a'))
+        .filter(a => !a.hidden)
+        .map(a => el('option', { value: a.dataset.view }, a.textContent)));
+    navSelect.value = view;
+}
+
 async function render() {
     if (!staff)
         return;
@@ -68,6 +79,7 @@ async function render() {
         else
             a.removeAttribute('aria-current');
     }
+    syncNavSelect(view);
     const root = el('div');
     $('view').replaceChildren(root);
     try {

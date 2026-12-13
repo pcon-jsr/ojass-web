@@ -73,6 +73,13 @@ export function button(label, fn, { danger = false, primary = false, disabled = 
     return b;
 }
 
+// Prominent "+ Add …" button, pushed to the right of a toolbar
+export function addButton(label, fn) {
+    const b = button(`+ ${label}`, fn, { primary: true });
+    b.classList.add('add');
+    return b;
+}
+
 export function actions(...children) {
     return el('div', { class: 'actions' }, children);
 }
@@ -155,6 +162,31 @@ export function form(fields, label, onSubmit, { variant = 'default', onCancel } 
         run(submit, () => onSubmit(Object.fromEntries(new FormData(f)), f));
     });
     return f;
+}
+
+// Popup form: native <dialog>, closes on Esc, Cancel or backdrop click.
+// Errors are shown inside the popup because the page notice sits behind it.
+export function modal(title, fields, label, onSubmit, { wide = false, setup } = {}) {
+    const dlg = el('dialog', { class: wide ? 'modal wide' : 'modal' });
+    const err = el('p', { class: 'modal-error', role: 'alert', hidden: true });
+    const close = () => dlg.close();
+    const f = form(fields, label, async (d, formEl) => {
+        err.hidden = true;
+        try {
+            await onSubmit(d, close, formEl);
+        }
+        catch (e) {
+            err.textContent = e.message || String(e);
+            err.hidden = false;
+        }
+    }, { onCancel: close });
+    if (setup)
+        setup(f);
+    dlg.append(el('h2', {}, title), err, f);
+    dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.append(dlg);
+    dlg.showModal();
 }
 
 export function table(headers, rows) {

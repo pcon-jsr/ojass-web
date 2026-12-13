@@ -5,6 +5,8 @@ import {
     table,
     field,
     form,
+    modal,
+    addButton,
     formGroup,
     button,
     actions,
@@ -27,6 +29,9 @@ import {
 } from '../ui.js';
 
 const base = '/admin/events';
+
+// full-width box in the event page grid
+const wide = s => (s.classList.add('wide'), s);
 
 function prizeEditor(prizes = []) {
     const rows = el('div', { class: 'prize-rows' });
@@ -173,8 +178,8 @@ function eventBody(d, original = null) {
     return result;
 }
 
-function eventForm(e, create, onSubmit, extra = []) {
-    const f = form([...eventFields(e, create), ...extra], create ? 'Create event' : 'Save event', onSubmit);
+// team size fields only apply to team events
+function teamSync(f) {
     const team = f.elements.is_team_event;
     const sync = () => {
         for (const key of ['team_size_min', 'team_size_max']) {
@@ -184,7 +189,16 @@ function eventForm(e, create, onSubmit, extra = []) {
     };
     team.addEventListener('change', sync);
     sync();
+}
+
+function eventForm(e, create, onSubmit, extra = []) {
+    const f = form([...eventFields(e, create), ...extra], create ? 'Create event' : 'Save event', onSubmit);
+    teamSync(f);
     return f;
+}
+
+function eventModal(title, e, create, onSubmit, extra = []) {
+    modal(title, [...eventFields(e, create), ...extra], create ? 'Create event' : 'Save event', onSubmit, { wide: true, setup: teamSync });
 }
 
 function person(p) {
@@ -261,10 +275,10 @@ async function registrations(root, staff, e) {
             f.reset();
             f.elements.ojass_id.focus();
         }), last));
-    root.append(section('Registrations', form([field('status', 'Status', { options: [['', 'All'], ...regStatuses] })], 'Filter', async (d) => {
+    root.append(wide(section('Registrations', form([field('status', 'Status', { options: [['', 'All'], ...regStatuses] })], 'Filter', async (d) => {
         status = d.status;
         await load();
-    }, { variant: 'filter' }), actions(button('Refresh', load), button('Export CSV', () => download(`${path}/registrations.csv` + query({ status }), `${e.slug}-registrations.csv`))), content));
+    }, { variant: 'filter' }), actions(button('Refresh', load), button('Export CSV', () => download(`${path}/registrations.csv` + query({ status }), `${e.slug}-registrations.csv`))), content)));
     await load();
 }
 
@@ -340,15 +354,35 @@ async function results(root, staff, e, onPublish) {
             'Saved draft points'
         ], rows), editable ? actions(save, publish) : null);
     }
-    root.append(section('Results', el('p', { class: 'muted' }, 'Blank position clears it. Equal positions are allowed. Save draft changes before publishing.'), button('Refresh results', load), container));
+    root.append(wide(section('Results', el('p', { class: 'muted' }, 'Blank position clears it. Equal positions are allowed. Save draft changes before publishing.'), button('Refresh results', load), container)));
     await load();
 }
 
 export async function events(root, staff, id) {
     if (!id) {
         heading(root, 'Events');
-        if (isSuper(staff))
-            root.append(link('Create event', '#events/new'));
+        if (isSuper(staff)) {
+            const add = addButton('Create event', async () => {
+                const staffList = await api('/admin/staff'), coordinators = coordinatorField(staffList), prizes = prizeEditor();
+                eventModal('Create event', {}, true, async (d, close) => {
+                    const created = await api(base, {
+                        method: 'POST',
+                        body: {
+                            ...eventBody(d),
+                            prizes: prizes.read(),
+                            coordinator_ids: coordinators.read()
+                        }
+                    });
+                    close();
+                    if (!root.isConnected) return;
+                    history.pushState(null, '', `#events/${created.id}`);
+                    root.replaceChildren();
+                    await eventDetail(root, staff, created, staffList);
+                    notice('Event created.');
+                }, [formGroup('Prize positions', [prizes.node]), formGroup('Coordinators', [coordinators.node])]);
+            });
+            root.append(el('div', { class: 'toolbar' }, add));
+        }
         await paginated(root, [], p => api(base + query(p)), rows => table([
             'ID',
             'Name',
@@ -448,32 +482,56 @@ async function eventDetail(root, staff, e, staffList = null) {
         for (const k of ['start_at', 'end_at', 'registration_deadline'])
             summary[k] = date(summary[k]);
         summary.rulebook_url = e.rulebook_url ? external('Open rulebook', e.rulebook_url) : null;
-        settings.append(section('Event details', details(summary), edit ? el('details', {}, el('summary', {}, 'Edit event'), eventForm(e, false, async (d) => {
-            const updated = await api(path, {
-                method: 'PATCH',
-                body: Object.fromEntries(Object.entries(eventBody(d, e)).filter(([key, value]) => value !== e[key]))
+        settings.append(wide(section('Event details', details(summary), edit ? actions(button('Edit event', () => {
+            eventModal(`Edit ${e.name}`, e, false, async (d, close) => {
+                const updated = await api(path, {
+                    method: 'PATCH',
+                    body: Object.fromEntries(Object.entries(eventBody(d, e)).filter(([key, value]) => value !== e[key]))
+                });
+                close();
+                await refreshEvent(updated);
+                notice('Event updated.');
             });
-            await refreshEvent(updated);
-            notice('Event updated.');
-        })) : null));
-        const prize = prizeEditor(e.prizes);
-        settings.append(section('Prizes', edit && !e.results_published ? form([prize.node], 'Replace prize list', async () => {
-            const updated = await api(`${path}/prizes`, { method: 'PUT', body: { prizes: prize.read() } });
-            await refreshEvent(updated);
-            notice('Prizes updated.');
-        }) : table(['Position', 'Points'], e.prizes.map(p => [p.position, p.points])), e.results_published ? el('p', { class: 'muted' }, 'Prizes are locked after publication.') : null));
+        })) : null)));
+        settings.append(section('Prizes', table(['Position', 'Points'], e.prizes.map(p => [p.position, p.points])), edit && !e.results_published ? actions(button('Edit prizes', () => {
+            const prize = prizeEditor(e.prizes);
+            modal('Edit prizes', [prize.node], 'Save prizes', async (d, close) => {
+                const updated = await api(`${path}/prizes`, { method: 'PUT', body: { prizes: prize.read() } });
+                close();
+                await refreshEvent(updated);
+                notice('Prizes updated.');
+            });
+        })) : null, e.results_published ? el('p', { class: 'muted' }, 'Prizes are locked after publication.') : null));
         const assigned = e.coordinator_ids.map(id => staffList.find(s => s.id === id)?.username ?? `#${id}`);
-        const co = section('Coordinators', el('p', {}, assigned.join(', ') || 'None'));
-        settings.append(co);
-        if (isSuper(staff)) {
+        settings.append(section('Coordinators', el('p', {}, assigned.join(', ') || 'None'), isSuper(staff) ? actions(button('Edit coordinators', () => {
             const c = coordinatorField(staffList, e.coordinator_ids);
-            co.append(form([c.node], 'Save coordinators', async () => {
+            modal('Edit coordinators', [c.node], 'Save coordinators', async (d, close) => {
                 const updated = await api(`${path}/coordinators`, { method: 'PUT', body: { staff_ids: c.read() } });
+                close();
                 await refreshSettings(updated);
                 notice('Coordinators updated.');
-            }));
+            });
+        })) : null));
+        let addMaterial = null;
+        if (edit) {
+            addMaterial = addButton('Upload material', () => {
+                modal('Upload material', [
+                    field('title', 'Title', { required: true, maxlength: 120 }),
+                    field('kind', 'Kind', { options: ['MATERIAL', 'RULEBOOK'] }),
+                    field('file', 'File', {
+                        type: 'file',
+                        required: true,
+                        accept: '.pdf,.png,.jpg,.jpeg,.docx,.pptx,.xlsx,.txt'
+                    })
+                ], 'Upload material', async (d, close, f) => {
+                    await api(`${path}/materials`, { method: 'POST', body: new FormData(f) });
+                    close();
+                    await refreshSettings();
+                    notice('Material uploaded.');
+                });
+            });
         }
-        settings.append(section('Materials', table(['Title', 'Kind', 'File', 'Bytes', 'Uploaded', 'Actions'], e.materials.map(m => [
+        settings.append(wide(section('Materials', addMaterial ? el('div', { class: 'toolbar' }, addMaterial) : null, table(['Title', 'Kind', 'File', 'Bytes', 'Uploaded', 'Actions'], e.materials.map(m => [
             m.title,
             m.kind,
             fileLink(m.url) ? external(m.original_name, fileLink(m.url)) : 'Unavailable',
@@ -486,19 +544,7 @@ async function eventDetail(root, staff, e, staffList = null) {
                 await refreshSettings();
                 notice('Material deleted.');
             }, { danger: true }) : '—'
-        ])), edit ? form([
-            field('title', 'Title', { required: true, maxlength: 120 }),
-            field('kind', 'Kind', { options: ['MATERIAL', 'RULEBOOK'] }),
-            field('file', 'File', {
-                type: 'file',
-                required: true,
-                accept: '.pdf,.png,.jpg,.jpeg,.docx,.pptx,.xlsx,.txt'
-            })
-        ], 'Upload material', async (d, f) => {
-            await api(`${path}/materials`, { method: 'POST', body: new FormData(f) });
-            await refreshSettings();
-            notice('Material uploaded.');
-        }) : null));
+        ])))));
     }
 
     renderSettings();

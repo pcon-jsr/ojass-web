@@ -9,6 +9,7 @@ import {
     canAllot,
     button,
     form,
+    modal,
     notice,
     confirmAction,
     details,
@@ -32,8 +33,6 @@ export async function accommodation(root, staff) {
         scanResult.replaceChildren();
         scanResult.append(details(await api(`/accommodation/scan/${encodeURIComponent(token)}`)));
     }), scanResult));
-    const edit = el('div');
-    root.append(edit);
     await paginated(root, [
         field('q', 'Search', { maxlength: 100 }),
         field('hostel', 'Hostel', { maxlength: 60 }),
@@ -56,7 +55,7 @@ export async function accommodation(root, staff) {
         r.notes,
         date(r.allotted_at),
         canAllot(staff) ? actions(button(r.allotted ? 'Edit room' : 'Allot room', () => {
-            edit.replaceChildren(section(`Room for ${r.name}`, form([
+            modal(`Room for ${r.name}`, [
                 field('hostel', 'Hostel', {
                     required: true,
                     maxlength: 60,
@@ -68,18 +67,16 @@ export async function accommodation(root, staff) {
                     value: r.room_number
                 }),
                 field('notes', 'Notes', { maxlength: 200, value: r.notes, fullWidth: true })
-            ], 'Save allotment', async (d) => {
+            ], 'Save allotment', async (d, close) => {
                 await api(`/admin/candidates/${r.candidate_id}/accommodation`, { method: 'PUT', body: { ...d, notes: d.notes || null } });
-                edit.replaceChildren();
+                close();
                 await reload();
                 notice('Room saved.');
-            }, { onCancel: () => edit.replaceChildren() })));
-            edit.scrollIntoView({ block: 'start' });
+            });
         }), r.allotted ? button('Remove room', async () => {
             if (!confirmAction(`Remove room allotment for ${r.name}?`))
                 return;
             await api(`/admin/candidates/${r.candidate_id}/accommodation`, { method: 'DELETE' });
-            edit.replaceChildren();
             await reload();
             notice('Room removed.');
         }, { danger: true }) : null) : '—'

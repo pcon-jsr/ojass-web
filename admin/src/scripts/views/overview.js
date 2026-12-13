@@ -13,6 +13,8 @@ import {
     form,
     notice,
     details,
+    button,
+    modal,
 } from '../ui.js';
 
 export async function dashboard(root) {
@@ -62,22 +64,24 @@ export async function audit(root) {
 
 export async function account(root, staff) {
     heading(root, 'Account');
-    root.append(section('Profile', details(staff)), section('Change password', form([
-        field('current_password', 'Current password', {
-            type: 'password',
-            required: true,
-            maxlength: 128,
-            autocomplete: 'current-password'
-        }),
-        field('new_password', 'New password', {
-            type: 'password',
-            required: true,
-            maxlength: 128,
-            autocomplete: 'new-password'
-        })
-    ], 'Update password', async (d, f) => {
-        const r = await api('/admin/me/password', { method: 'POST', body: d });
-        f.reset();
-        notice(r.message);
-    })));
+    root.append(section('Profile', details(staff)), section('Password', el('div', { class: 'actions' }, button('Change password', () => {
+        modal('Change password', [
+            field('current_password', 'Current password', {
+                type: 'password',
+                required: true,
+                maxlength: 128,
+                autocomplete: 'current-password'
+            }),
+            field('new_password', 'New password', {
+                type: 'password',
+                required: true,
+                maxlength: 128,
+                autocomplete: 'new-password'
+            })
+        ], 'Update password', async (d, close) => {
+            const r = await api('/admin/me/password', { method: 'POST', body: d });
+            close();
+            notice(r.message);
+        });
+    }))));
 }

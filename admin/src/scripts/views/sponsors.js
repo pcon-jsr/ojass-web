@@ -1,10 +1,8 @@
 import { api, fileLink } from '../api.js';
 import {
     heading,
-    section,
     table,
     field,
-    form,
     tiers,
     isSuper,
     el,
@@ -15,7 +13,15 @@ import {
     external,
     num,
     date,
+    modal,
+    addButton,
 } from '../ui.js';
+
+const logoField = required => field('file', 'Logo: PNG, JPG or WebP (max 2 MB)', {
+    type: 'file',
+    required,
+    accept: 'image/png,image/jpeg,image/webp'
+});
 
 const fields = s => [
     field('name', 'Name', {
@@ -35,16 +41,24 @@ const fields = s => [
     field('is_visible', 'Visible', { options: [['true', 'Yes'], ['false', 'No']], value: String(s.is_visible ?? true) }),
     field('website_url', 'Website', { type: 'url', value: s.website_url }),
 ];
-const body = d => ({
+
+// `file` (when present) is sent separately, never in the JSON body
+const body = ({ file, ...d }) => ({
     ...d,
     website_url: d.website_url || null,
     display_order: num(d.display_order),
     is_visible: d.is_visible === 'true'
 });
 
+const uploadLogo = (id, file) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return api(`/admin/sponsors/${id}/logo`, { method: 'POST', body: fd });
+};
+
 export async function sponsors(root, staff) {
     heading(root, 'Sponsors');
-    const list = el('div'), edit = el('div');
+    const list = el('div');
     async function reload() {
         const rows = await api('/admin/sponsors');
         list.replaceChildren(table([
@@ -71,44 +85,53 @@ export async function sponsors(root, staff) {
             s.is_visible,
             date(s.created_at),
             isSuper(staff) ? actions(button('Edit', () => {
-                edit.replaceChildren(section(`Edit ${s.name}`, form(fields(s), 'Save sponsor', async (d) => {
+                modal(`Edit ${s.name}`, fields(s), 'Save sponsor', async (d, close) => {
                     await api(`/admin/sponsors/${s.id}`, { method: 'PATCH', body: body(d) });
-                    edit.replaceChildren();
+                    close();
                     await reload();
                     notice('Sponsor updated.');
-                }, { onCancel: () => edit.replaceChildren() })));
-                edit.scrollIntoView();
+                });
             }), button('Upload logo', () => {
-                edit.replaceChildren(section(`Logo for ${s.name}`, form([
-                    field('file', 'PNG, JPG or WebP (max 2 MB)', {
-                        type: 'file',
-                        required: true,
-                        accept: 'image/png,image/jpeg,image/webp'
-                    })
-                ], 'Upload logo', async (d, f) => {
+                modal(`Logo for ${s.name}`, [logoField(true)], 'Upload logo', async (d, close, f) => {
                     await api(`/admin/sponsors/${s.id}/logo`, { method: 'POST', body: new FormData(f) });
-                    edit.replaceChildren();
+                    close();
                     await reload();
                     notice('Logo uploaded.');
-                }, { onCancel: () => edit.replaceChildren() })));
-                edit.scrollIntoView();
+                });
             }), button('Delete', async () => {
                 if (!confirmAction(`Delete sponsor ${s.name}?`))
                     return;
                 await api(`/admin/sponsors/${s.id}`, { method: 'DELETE' });
-                edit.replaceChildren();
                 await reload();
                 notice('Sponsor deleted.');
             }, { danger: true })) : '—'
         ])));
     }
-    if (isSuper(staff))
-        root.append(section('Create sponsor', form(fields({}), 'Create sponsor', async (d, f) => {
-            await api('/admin/sponsors', { method: 'POST', body: body(d) });
-            f.reset();
-            await reload();
-            notice('Sponsor created.');
-        })));
-    root.append(edit, section('All sponsors', button('Refresh', reload), list));
+
+    const bar = el('div', { class: 'toolbar' }, button('Refresh', reload));
+    if (isSuper(staff)) {
+        const add = addButton('Add sponsor', () => {
+            modal('Add sponsor', [...fields({}), logoField(false)], 'Create sponsor', async (d, close) => {
+                const created = await api('/admin/sponsors', { method: 'POST', body: body(d) });
+                // the logo is optional; an empty file input yields a File with no name
+                if (d.file && d.file.name) {
+                    try {
+                        await uploadLogo(created.id, d.file);
+                    }
+                    catch (e) {
+                        close();
+                        await reload();
+                        notice(`Sponsor created, but the logo failed: ${e.message}`, true);
+                        return;
+                    }
+                }
+                close();
+                await reload();
+                notice('Sponsor created.');
+            });
+        });
+        bar.append(add);
+    }
+    root.append(bar, list);
     await reload();
 }

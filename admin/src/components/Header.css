@@ -2,13 +2,24 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 12px;
 }
 
 .header {
     justify-content: space-between;
-    padding-bottom: 6px;
+    padding-bottom: 14px;
 }
 
-.header-brand { font-size: 16px; }
-#identity { color: var(--muted); overflow-wrap: anywhere; }
+.header-brand {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+}
+
+#identity {
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.header-account button { min-height: 32px; padding: 4px 12px; }

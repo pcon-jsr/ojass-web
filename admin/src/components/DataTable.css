@@ -1,23 +1,69 @@
 .table-wrap {
-    overflow-x: auto;
     min-width: 0;
     max-width: 100%;
+    background: var(--surface);
 }
 
 .table-wrap table {
     width: 100%;
     border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
 }
 
-.table-wrap th, .table-wrap td {
-    padding: 5px 7px;
+/* thin, very light lines between rows and columns; none on the outer left/right edges */
+.table-wrap th,
+.table-wrap td {
+    padding: 12px 14px;
     text-align: left;
-    vertical-align: top;
-    border: 1px solid var(--border);
+    vertical-align: middle;
+    white-space: normal;
     overflow-wrap: anywhere;
+    border-bottom: 1px solid #eef0f4;
 }
 
-.table-wrap th { background: #f4f4f4; white-space: nowrap; }
-.table-wrap td button { white-space: nowrap; }
-.table-wrap td input { width: 85px; }
-.table-wrap img.logo { max-width: 80px; max-height: 40px; object-fit: contain; }
+.table-wrap th + th,
+.table-wrap td + td { border-left: 1px solid #eef0f4; }
+
+.table-wrap th {
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    background: #dfe4ec;
+}
+
+.table-wrap td { background: var(--surface); }
+.table-wrap tbody tr:hover td { background: #f7f8fa; }
+
+.table-wrap td a { font-weight: 500; text-decoration: none; }
+.table-wrap td a:hover { text-decoration: underline; }
+
+.table-wrap td button { white-space: nowrap; min-height: 30px; padding: 3px 10px; font-size: 13px; }
+.table-wrap td input { width: 85px; min-height: 32px; }
+.table-wrap img.logo { display: block; width: 120px; height: 48px; object-fit: contain; object-position: left center; }
+
+/* status labels (see badge() in ui.js) */
+.badge {
+    display: inline-block;
+    padding: 1px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.6;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    border-radius: 0;
+}
+
+.badge-ok { color: var(--ok); background: var(--ok-soft); }
+.badge-warn { color: var(--warn); background: var(--warn-soft); }
+.badge-bad { color: var(--bad); background: var(--bad-soft); }
+.badge-info { color: var(--info); background: var(--info-soft); }
+.badge-muted { color: var(--neutral); background: var(--neutral-soft); }
+/* mobile: keep columns readable and scroll the table sideways instead */
+@media (max-width: 768px) {
+    .table-wrap { overflow-x: auto; }
+    .table-wrap table { min-width: max-content; }
+    .table-wrap th, .table-wrap td { white-space: nowrap; }
+}

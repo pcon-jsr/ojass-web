@@ -1,0 +1,38 @@
+.modal {
+    width: min(520px, calc(100vw - 24px));
+    margin: auto;
+    padding: 20px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 0;
+    box-shadow: none;
+    max-height: calc(100vh - 24px);
+    overflow: auto;
+}
+
+.modal.wide { width: min(760px, calc(100vw - 24px)); }
+
+.modal::backdrop { background: rgba(16, 24, 40, .45); }
+
+.modal h2 { margin-bottom: 14px; }
+.modal .admin-form { max-width: none; }
+.modal .fields { grid-template-columns: minmax(0, 1fr); }
+.modal.wide .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.modal .fields.prize-row { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
+
+.modal-error {
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    color: #7a1a12;
+    background: var(--bad-soft);
+    border: 1px solid #f0b8b2;
+    border-left: 4px solid var(--bad);
+}
+
+/* "+ Add …" button sits at the right end of its toolbar */
+.toolbar > button.add { margin-left: auto; }
+
+@media (max-width: 640px) {
+    .modal.wide .fields, .modal .fields.prize-row { grid-template-columns: minmax(0, 1fr); }
+}

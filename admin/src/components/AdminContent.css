@@ -1,42 +1,118 @@
 .admin-content, .admin-content > div, .admin-content section { min-width: 0; }
-.admin-content > div, .admin-content section {
+
+.admin-content > div {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+    gap: 16px;
 }
 
+/* a page title with its one-line description stays together */
+.admin-content > div > h1 + p { margin-top: -10px; }
+
+/* each block of a page: no box, just spacing */
 .admin-content section {
-    border-top: 1px solid var(--border);
-    padding: 8px 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
 }
 
 .admin-content > div > *, .admin-content section > * { min-width: 0; }
 .admin-content > div > a, .admin-content section > button { justify-self: start; }
+.admin-content > div > a { font-weight: 500; text-decoration: none; }
+.admin-content > div > a:hover { text-decoration: underline; }
 .admin-content div:empty:not(.fields):not(.prize-rows) { display: none; }
-.admin-content summary { cursor: pointer; }
-.admin-content details > form { margin-top: 8px; }
 
+.admin-content section .is-filter { padding: 0; background: none; border: 0; }
+
+.admin-content summary { cursor: pointer; font-weight: 500; color: var(--primary); }
+.admin-content summary:hover { color: var(--primary-hover); }
+.admin-content details > form { margin-top: 14px; }
+.admin-content details > p { margin-top: 8px; }
+
+/* key / value lists */
 .admin-content dl {
     display: grid;
-    grid-template-columns: minmax(100px, 160px) minmax(0, 1fr);
-    gap: 3px 8px;
+    grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
     margin: 0;
 }
 
-.admin-content dt { font-weight: 600; }
-.admin-content dd { margin: 0; overflow-wrap: anywhere; }
-.admin-content pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0; }
+.admin-content dt, .admin-content dd { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.admin-content dl > :nth-last-child(-n+2) { border-bottom: 0; }
 
-.cards { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-.cards strong { display: block; font-size: 18px; }
-
-@media (max-width: 560px) {
-    .admin-content dl { grid-template-columns: minmax(0, 1fr); }
-    .admin-content dd { margin-bottom: 4px; }
+.admin-content dt {
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: capitalize;
+    color: var(--muted);
+    padding-right: 16px;
 }
 
+.admin-content dd { margin: 0; white-space: normal; overflow-wrap: anywhere; }
+
+.admin-content pre {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    max-height: 280px;
+    overflow: auto;
+    font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: pre;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+/* dashboard figures */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.cards > div {
+    padding: 14px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.cards strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 24px;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -.01em;
+    color: var(--text);
+}
+
+/* event page: boxed sections in a responsive grid */
 .event-settings {
     display: grid;
-    gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+    align-items: start;
+    gap: 16px;
     min-width: 0;
+}
+
+.event-settings > section {
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+}
+
+.event-settings > section.wide { grid-column: 1 / -1; }
+
+/* key / value lists: two pairs per row on wide screens */
+@media (min-width: 900px) {
+    .event-settings dl { grid-template-columns: minmax(120px, 180px) minmax(0, 1fr) minmax(120px, 180px) minmax(0, 1fr); }
+    .event-settings dl > :nth-last-child(-n+4) { border-bottom: 0; }
+}
+
+@media (max-width: 640px) {
+    .admin-content dl { grid-template-columns: minmax(0, 1fr); }
+    .admin-content dt { padding-bottom: 0; border-bottom: 0; }
+    .admin-content dd { padding-top: 2px; }
 }

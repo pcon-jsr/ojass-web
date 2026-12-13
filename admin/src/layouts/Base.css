@@ -1,5 +1,9 @@
 .admin-shell {
-    max-width: 1440px;
-    margin: auto;
-    padding: 10px 12px 20px;
+    max-width: none;
+    margin: 0;
+    padding: 16px 24px 40px;
+}
+
+@media (max-width: 640px) {
+    .admin-shell { padding: 12px 10px 32px; }
 }
