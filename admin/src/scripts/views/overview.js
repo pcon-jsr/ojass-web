@@ -64,7 +64,7 @@ export async function audit(root) {
 
 export async function account(root, staff) {
     heading(root, 'Account');
-    root.append(section('Profile', details(staff)), section('Password', el('div', { class: 'actions' }, button('Change password', () => {
+    root.append(el('div', { class: 'page-grid' }, section('Profile', details(staff)), section('Password', el('div', { class: 'actions' }, button('Change password', () => {
         modal('Change password', [
             field('current_password', 'Current password', {
                 type: 'password',
@@ -83,5 +83,5 @@ export async function account(root, staff) {
             close();
             notice(r.message);
         });
-    }))));
+    })))));
 }

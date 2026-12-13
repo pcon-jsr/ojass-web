@@ -17,7 +17,7 @@
     text-align: left;
     vertical-align: middle;
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;   /* wrap at spaces; never split a word unless it alone is wider than the page */
     border-bottom: 1px solid #eef0f4;
 }
 
@@ -30,6 +30,7 @@
     font-weight: 600;
     letter-spacing: .04em;
     text-transform: uppercase;
+    white-space: nowrap;         /* headers never wrap */
     color: var(--text-soft);
     background: #dfe4ec;
 }

@@ -18,6 +18,9 @@ import {
     actions,
 } from '../ui.js';
 
+// full-width box in the page grid
+const wide = s => (s.classList.add('wide'), s);
+
 export async function candidates(root, staff, id, candidate = null) {
     if (id) {
         const path = `/admin/candidates/${id}`;
@@ -25,14 +28,14 @@ export async function candidates(root, staff, id, candidate = null) {
         root.append(link('← Back to candidates', '#candidates'));
         const c = candidate ?? await api(path);
         const { payments, registrations, ...profile } = c;
-        root.append(section(c.name, details(profile), isSuper(staff) ? button(c.is_active ? 'Deactivate candidate' : 'Activate candidate', async () => {
+        root.append(el('div', { class: 'page-grid' }, wide(section(c.name, details(profile), isSuper(staff) ? button(c.is_active ? 'Deactivate candidate' : 'Activate candidate', async () => {
             if (!confirmAction(`${c.is_active ? 'Deactivate' : 'Activate'} ${c.username}?`))
                 return;
             const updated = await api(path, { method: 'PATCH', body: { is_active: !c.is_active } });
             root.replaceChildren();
             await candidates(root, staff, id, { ...updated, payments, registrations });
             notice('Candidate updated.');
-        }, { danger: c.is_active }) : null), section('Payments', table([
+        }, { danger: c.is_active }) : null)), wide(section('Payments', table([
             'ID',
             'Status',
             'Amount',
@@ -48,7 +51,7 @@ export async function candidates(root, staff, id, candidate = null) {
             p.gateway_payment_id,
             p.failure_reason,
             date(p.created_at)
-        ]))), section('Registrations', table([
+        ])))), wide(section('Registrations', table([
             'ID',
             'Event',
             'Status',
@@ -64,7 +67,7 @@ export async function candidates(root, staff, id, candidate = null) {
             r.position,
             r.team_name,
             date(r.registered_at)
-        ]))));
+        ]))))));
         return;
     }
     heading(root, 'Candidates');

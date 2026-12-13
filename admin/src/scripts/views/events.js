@@ -440,9 +440,9 @@ async function eventDetail(root, staff, e, staffList = null) {
     heading(root, e.name, `${e.slug} · ${e.status}`);
     root.append(link('← Back to events', '#events'));
     // Event writes return AdminEventOut, so only fetch detail when no full response exists.
-    const settings = el('div', { class: 'event-settings' });
-    const registrationsRoot = el('div', { class: 'event-settings' });
-    const resultsRoot = el('div', { class: 'event-settings' });
+    const settings = el('div', { class: 'page-grid' });
+    const registrationsRoot = el('div', { class: 'page-grid' });
+    const resultsRoot = el('div', { class: 'page-grid' });
     root.append(settings, registrationsRoot, resultsRoot);
 
     async function refreshSettings(updated) {
