@@ -1,9 +1,10 @@
+# Production: docker compose up -d --build
+# Development: add -f docker-compose.dev.yml (see README)
 
 services:
   db:
     image: postgres:16
-    env_file:
-      - .env
+    env_file: .env
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -16,8 +17,9 @@ services:
 
   api:
     build: ./backend
-    env_file:
-      - .env
+    env_file: .env
+    environment:
+      ENV: prod
     volumes:
       - uploads:/data/uploads
     depends_on:
@@ -29,6 +31,25 @@ services:
       timeout: 5s
       retries: 5
       start_period: 40s
+    restart: unless-stopped
+
+  # the only public entry point: HTTPS, admin panel, /api and /files
+  caddy:
+    build: ./admin
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+      HSTS_VALUE: ${HSTS_VALUE:-max-age=31536000}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - uploads:/srv/uploads:ro
+      - caddy_data:/data   # TLS certificates
+    depends_on:
+      api:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

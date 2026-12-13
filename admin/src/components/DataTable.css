@@ -1,0 +1,23 @@
+.table-wrap {
+    overflow-x: auto;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table-wrap th, .table-wrap td {
+    padding: 5px 7px;
+    text-align: left;
+    vertical-align: top;
+    border: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+
+.table-wrap th { background: #f4f4f4; white-space: nowrap; }
+.table-wrap td button { white-space: nowrap; }
+.table-wrap td input { width: 85px; }
+.table-wrap img.logo { max-width: 80px; max-height: 40px; object-fit: contain; }

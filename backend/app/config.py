@@ -1,7 +1,7 @@
 import re
 from functools import lru_cache
 from pydantic import Field
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 HOST_EMAIL_DOMAIN = "nitjsr.ac.in"
 HOST_COLLEGE_NAME = "National Institute of Technology Jamshedpur"
@@ -21,6 +21,8 @@ def is_host_college_name(name: str) -> bool:
     return _norm(name) in _HOST_ALIASES
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_ignore_empty=True)
+
     database_url: str
     env: str = "dev"  # dev | prod | test
     fest_year: int = 27

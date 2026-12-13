@@ -1,0 +1,21 @@
+.admin-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    border-block: 1px solid var(--border);
+    padding: 3px 0;
+    margin-bottom: 10px;
+}
+
+.admin-nav a {
+    padding: 5px 8px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.admin-nav a:hover { background: #eee; }
+.admin-nav a[aria-current='page'] {
+    color: var(--primary);
+    background: #eaf0f7;
+    font-weight: 600;
+}

@@ -1,0 +1,9 @@
+.login {
+    max-width: 320px;
+    margin: 6vh auto 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+}
+
+.login-form { margin-top: 10px; }
+.login-form > button { justify-self: start; }

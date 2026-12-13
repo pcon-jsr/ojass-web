@@ -1,0 +1,13 @@
+#notice {
+    padding: 6px 8px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+    background: #f2f6fa;
+    overflow-wrap: anywhere;
+}
+
+#notice[data-error='true'] {
+    color: #921e1e;
+    border-color: #c78e8e;
+    background: #fff4f4;
+}

@@ -1,0 +1,49 @@
+:root {
+    color-scheme: light;
+    --text: #222;
+    --muted: #666;
+    --border: #d6d6d6;
+    --primary: #174b85;
+    --surface: #fff;
+    --radius: 3px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+    margin: 0;
+    font: 14px/1.4 system-ui, sans-serif;
+    color: var(--text);
+    background: var(--surface);
+}
+
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 21px; }
+h2 { font-size: 16px; }
+h3 { font-size: 14px; }
+a { color: var(--primary); }
+.muted { color: var(--muted); }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+button {
+    padding: 4px 8px;
+    min-height: 30px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: #fff;
+    cursor: pointer;
+}
+
+button:hover:not(:disabled) { background: #eee; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.primary { color: #fff; background: var(--primary); border-color: var(--primary); }
+button.primary:hover:not(:disabled) { background: #123b69; }
+button.danger { color: #a32020; }
+button[aria-busy='true'] { opacity: .6; cursor: progress; }
+
+:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
