@@ -33,9 +33,9 @@
 	import common
 	header Referrer-Policy strict-origin-when-cross-origin
 
-	# the public website goes here once it exists
+	# main website
 	handle {
-		respond 404
+		reverse_proxy website:80
 	}
 }
 
@@ -45,7 +45,6 @@ admin.{$DOMAIN} {
 	header Referrer-Policy no-referrer
 
 	handle {
-		root * /srv/admin
-		file_server
+		reverse_proxy admin:80
 	}
 }

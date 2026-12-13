@@ -33,9 +33,17 @@ services:
       start_period: 40s
     restart: unless-stopped
 
-  # the only public entry point: HTTPS, admin panel, /api and /files
-  caddy:
+  admin:
     build: ./admin
+    restart: unless-stopped
+
+  website:
+    build: ./website
+    restart: unless-stopped
+
+  # the only public entry point: HTTPS, routes to both sites, /api and /files
+  caddy:
+    image: caddy:2-alpine
     environment:
       DOMAIN: ${DOMAIN:-localhost}
       HSTS_VALUE: ${HSTS_VALUE:-max-age=31536000}
@@ -50,6 +58,10 @@ services:
     depends_on:
       api:
         condition: service_healthy
+      admin:
+        condition: service_started
+      website:
+        condition: service_started
     restart: unless-stopped
 
 volumes:
