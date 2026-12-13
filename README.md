@@ -25,6 +25,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 
 | Service | URL |
 |---|---|
+| Main Website | https://localhost |
 | Admin panel | https://admin.localhost |
 | Backend API | http://localhost:8000 |
 | Swagger UI | http://localhost:8000/docs |
