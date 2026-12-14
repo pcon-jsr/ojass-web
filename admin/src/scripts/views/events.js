@@ -201,9 +201,9 @@ function eventModal(title, e, create, onSubmit, extra = []) {
     modal(title, [...eventFields(e, create), ...extra], create ? 'Create event' : 'Save event', onSubmit, { wide: true, setup: teamSync });
 }
 
-function person(p) {
-    return details({
-        name: p.name,
+// one card per person, so team members are clearly separated
+function person(p, leader = false) {
+    return el('div', { class: 'member' }, el('div', { class: 'member-head' }, el('strong', {}, p.name), leader ? el('span', { class: 'member-tag' }, 'Leader') : null), details({
         username: p.username,
         ojass_id: p.ojass_id,
         email: p.email,
@@ -211,12 +211,12 @@ function person(p) {
         gender: p.gender,
         college: p.college,
         is_nitjsr: p.is_nitjsr
-    });
+    }));
 }
 
 function roster(r) {
     if (r.team)
-        return el('details', {}, el('summary', {}, `${r.team.name} (${r.team.team_username})`), el('p', {}, `Leader: ${r.team.leader_username}`), r.team.members.map(person));
+        return el('details', { open: true }, el('summary', {}, `${r.team.name} (${r.team.team_username})`), el('div', { class: 'members' }, r.team.members.map(m => person(m, m.username === r.team.leader_username))));
     return r.candidate ? el('details', {}, el('summary', {}, `${r.candidate.name} (${r.candidate.ojass_id ?? r.candidate.username})`), person(r.candidate)) : '—';
 }
 
