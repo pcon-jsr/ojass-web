@@ -111,18 +111,14 @@
 }
 
 .form-group legend { padding: 0 6px; font-size: 13px; font-weight: 650; color: var(--text-soft); }
-.prize-editor, .prize-rows { display: grid; gap: 10px; }
-.prize-editor > button { justify-self: start; }
-.prize-row { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
 
 /* page-size / paging row under a filter bar */
 .toolbar > .muted { margin-left: auto; font-size: 13px; }
 
 @media (max-width: 640px) {
-    .fields, .is-filter > .fields, .prize-row {
+    .fields, .is-filter > .fields {
         grid-template-columns: minmax(0, 1fr);
     }
-    .prize-row > button { justify-self: start; }
     .is-filter > .fields, .is-filter .form-field { width: 100%; }
     .toolbar > .muted { margin-left: 0; width: 100%; }
 }

@@ -1,0 +1,14 @@
+---
+import './AuthCard.css';
+
+// The box every account page sits in (login, signup, password reset).
+const { title, lead, wide = false } = Astro.props;
+---
+
+<section class="auth">
+    <div class={wide ? 'auth-card wide' : 'auth-card'}>
+        <h1>{title}</h1>
+        {lead && <p class="auth-lead">{lead}</p>}
+        <slot />
+    </div>
+</section>

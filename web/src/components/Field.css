@@ -1,0 +1,18 @@
+.field { display: grid; gap: 6px; min-width: 0; }
+.field { align-content: start; }
+.field-label { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.field-hint { font-size: 13px; color: var(--muted); }
+
+.field input,
+.field select {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    font: inherit;
+    color: var(--text);
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: 0;
+}
+.field input:focus,
+.field select:focus { outline: 3px solid var(--accent); outline-offset: 0; }

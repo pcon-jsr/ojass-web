@@ -1,0 +1,4 @@
+.email-sent { margin-top: 20px; padding: 18px; background: var(--yellow); border: 2px solid var(--ink); }
+.email-sent h2 { font-size: 28px; margin-bottom: 8px; }
+.email-sent .muted { margin-top: 10px; font-size: 14px; color: var(--ink); }
+.email-sent a { color: var(--ink); }

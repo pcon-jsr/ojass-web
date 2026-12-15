@@ -2,6 +2,7 @@ import { api, session, saveSession, clearSession } from './api.js';
 import { notice, run, el, button } from './ui.js';
 import { dashboard, audit, account } from './views/overview.js';
 import { events } from './views/events.js';
+import { checkin } from './views/checkin.js';
 import { candidates } from './views/candidates.js';
 import { payments } from './views/payments.js';
 import { accommodation } from './views/accommodation.js';
@@ -11,6 +12,7 @@ import { staffView } from './views/staff.js';
 const views = {
     dashboard,
     events,
+    checkin,
     candidates,
     payments,
     accommodation,
@@ -19,10 +21,12 @@ const views = {
     audit,
     account
 };
+// every role also gets Account, so people can change their own password
 const access = {
-    SUPERADMIN: Object.keys(views),
-    EVENT_COORDINATOR: ['events', 'sponsors', 'account'],
-    DESK_VOLUNTEER: ['events', 'candidates', 'accommodation', 'sponsors', 'account'],
+    // superadmins check people in from each event's page
+    SUPERADMIN: Object.keys(views).filter(v => v !== 'checkin'),
+    EVENT_COORDINATOR: ['events', 'account'],
+    VOLUNTEER: ['checkin', 'account'],
     VIEWER: [
         'dashboard',
         'events',
@@ -83,7 +87,7 @@ async function render() {
     const root = el('div');
     $('view').replaceChildren(root);
     try {
-        if (id && ['events', 'candidates'].includes(view) && !(view === 'events' && id === 'new') && !/^\d+$/.test(id))
+        if (id && ['events', 'checkin', 'candidates'].includes(view) && !/^\d+$/.test(id))
             throw Error('Invalid record ID.');
         await views[view](root, staff, id);
     }

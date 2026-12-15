@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProfileCard from '../../components/ProfileCard.astro';
+import ActivationCard from '../../components/ActivationCard.astro';
+import RegistrationsCard from '../../components/RegistrationsCard.astro';
+import AccommodationCard from '../../components/AccommodationCard.astro';
+import '../../components/Panel.css';
+---
+
+<Base title="My account | OJASS '27">
+    <div class="panels">
+        <h1>My account</h1>
+        <ActivationCard />
+        <ProfileCard />
+        <RegistrationsCard />
+        <AccommodationCard />
+    </div>
+</Base>
+
+<script>
+    import '../../scripts/account/index.js';
+</script>

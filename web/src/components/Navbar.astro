@@ -1,0 +1,38 @@
+---
+import './Navbar.css';
+---
+
+<nav class="navbar" aria-label="Main">
+    <div class="navbar-side">
+        <a href="/">Home</a>
+        <a href="/sponsors" class="hide-sm">Sponsors</a>
+    </div>
+    <a href="/login" class="navbar-login" id="auth-link">LOGIN</a>
+    <div class="navbar-side navbar-side-right">
+        <a href="/events">EVENTS</a>
+        <a href="#" id="logout-link" hidden>LOGOUT</a>
+    </div>
+</nav>
+
+<!-- Runs right here (not bundled) so a logged-in visitor never sees LOGIN flash up.
+     Same storage key as scripts/session.js. -->
+<script is:inline>
+    (function () {
+        try {
+            var s = JSON.parse(localStorage.getItem('ojass.session') || 'null');
+            if (!s || new Date(s.expires_at) <= new Date()) return;
+            var account = document.getElementById('auth-link');
+            account.textContent = '@' + s.username;
+            account.href = '/account';
+            account.title = 'Your account';
+            var out = document.getElementById('logout-link');
+            out.hidden = false;
+            out.addEventListener('click', function (e) {
+                e.preventDefault();
+                fetch('/api/auth/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + s.token } })
+                    .catch(function () {})
+                    .then(function () { localStorage.removeItem('ojass.session'); location.href = '/'; });
+            });
+        } catch (e) { /* storage blocked: stay on the logged-out nav */ }
+    })();
+</script>

@@ -1,0 +1,50 @@
+.ojass-id {
+    justify-self: start;
+    padding: 6px 16px;
+    font: 400 clamp(26px, 5vw, 38px)/1.2 var(--font-display);
+    letter-spacing: .06em;
+    color: var(--ink);
+    background: var(--yellow);
+    border: 2px solid var(--ink);
+}
+.ojass-id-row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+.ojass-id-row .ojass-id { margin: 0; }
+.activation-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- activation steps ---------- */
+.steps { display: flex; flex-wrap: wrap; gap: 10px 28px; padding: 0; margin: 0; }
+.step { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--muted); }
+.step-n {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    font: 700 14px/1 var(--font-ui);
+    border: 2px solid currentColor;
+    border-radius: 50%;
+}
+.step.now { color: var(--ink); }
+.step.now .step-n { color: var(--ink); background: var(--yellow); border-color: var(--ink); }
+.step.done { color: var(--ok); }
+
+/* ---------- profile picture picker ---------- */
+.avatar-form { display: flex; flex-wrap: wrap; gap: 18px 24px; align-items: flex-start; }
+.avatar-form input[type='file'] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.avatar-form input[type='file']:focus-visible + .avatar-choose { outline: 3px solid var(--accent); outline-offset: 2px; }
+.avatar-preview {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 160px;
+    height: 160px;
+    font-size: 14px;
+    background: var(--bg);
+    border: 2px solid var(--ink);
+    overflow: hidden;
+}
+.avatar-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar-side { display: grid; flex: 1 1 260px; gap: 10px; justify-items: start; min-width: 0; }
+.avatar-side > * { margin: 0; }
+.avatar-rule { font-weight: 700; }
+.avatar-confirm { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.avatar-confirm input { width: 20px; height: 20px; accent-color: var(--purple); }

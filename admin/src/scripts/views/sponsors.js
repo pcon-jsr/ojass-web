@@ -17,7 +17,7 @@ import {
     addButton,
 } from '../ui.js';
 
-const logoField = required => field('file', 'Logo: PNG, JPG or WebP (max 2 MB)', {
+const logoField = required => field('file', 'Logo: PNG, JPG or WebP (max 3 MB)', {
     type: 'file',
     required,
     accept: 'image/png,image/jpeg,image/webp'

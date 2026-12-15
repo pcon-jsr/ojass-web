@@ -1,0 +1,35 @@
+---
+import './EmailForm.css';
+import Field from './Field.astro';
+
+// Signup step 1: just an email box.
+---
+
+<form id="email-form" class="auth-form">
+    <Field
+        label="Email"
+        name="email"
+        type="email"
+        required
+        maxlength="254"
+        autocomplete="email"
+        hint="We email you a link to continue. NIT Jamshedpur students: use your @nitjsr.ac.in email."
+    />
+    <p class="form-status" role="status" hidden></p>
+    <button class="btn" type="submit">Send me the link</button>
+</form>
+
+<div id="email-sent" class="email-sent" hidden>
+    <h2>Check your inbox</h2>
+    <p id="email-sent-text"></p>
+    <p class="muted">The link is valid for a limited time. Nothing there? Look in spam, or <a href="/signup">try again</a>.</p>
+</div>
+
+<p class="auth-links">
+    <span>Already have an account?</span>
+    <a href="/login">Log in</a>
+</p>
+
+<script>
+    import '../scripts/auth/signup-start.js';
+</script>

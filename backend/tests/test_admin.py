@@ -1,17 +1,17 @@
 import csv
 import io
+from pathlib import Path
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import select
 
-from app.models import (AuditLog, Event, EventStatus, Payment, PaymentStatus as PS, PointsLedger, Registration,
-                        RegistrationStatus as RS, StaffRole)
+from app.config import settings
+from app.models import (EventStatus, Payment, PaymentStatus as PS, RegistrationStatus as RS, StaffRole)
 from tests.factories import execute, scalar
-from tests.util import PASSWORD, when
+from tests.util import PASSWORD
 
-NEW = {"slug": "robo-war", "name": "Robo War", "category": "TECHNICAL", "venue": "Arena",
-       "start_at": "2030-01-02T10:00:00Z", "end_at": "2030-01-02T12:00:00Z",
-       "registration_deadline": "2030-01-01T10:00:00Z"}
+NEW = {"slug": "robo-war", "name": "Robo War", "category": "RoboRealm"}
+PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 16
 
 
 # ---------- staff accounts ----------
@@ -52,7 +52,7 @@ async def test_staff_crud(client, admin):
     mine = {"authorization": f"Bearer {tok}"}
     assert (await client.patch(url, headers=h, json={"password": "q"})).status_code == 200
     assert (await client.get("/admin/me", headers=mine)).status_code == 401
-    assert (await client.patch(url, headers=h, json={"role": "DESK_VOLUNTEER", "is_active": False})).status_code == 200
+    assert (await client.patch(url, headers=h, json={"role": "VOLUNTEER", "is_active": False})).status_code == 200
     r = await client.post("/admin/auth/login", json={"identifier": "newone", "password": "q"})
     assert r.status_code == 401
     assert (await client.patch("/admin/staff/999", headers=h, json={})).status_code == 404
@@ -84,8 +84,7 @@ async def test_change_password(client, admin):
 
 # ---------- events ----------
 async def test_create_and_read_event(client, admin, coord):
-    body = {**NEW, "prizes": [{"position": 1, "points": 10}], "coordinator_ids": [coord.id, coord.id],
-            "rulebook_url": "https://example.com/r.pdf"}
+    body = {**NEW, "coordinator_ids": [coord.id, coord.id]}
     r = await client.post("/admin/events", headers=admin.headers, json=body)
     assert r.status_code == 201 and r.json()["coordinator_ids"] == [coord.id] and r.json()["status"] == "DRAFT"
     assert (await client.post("/admin/events", headers=admin.headers, json=body)).status_code == 409
@@ -95,13 +94,8 @@ async def test_create_and_read_event(client, admin, coord):
 
 
 @pytest.mark.parametrize("patch", [
-    {"slug": "Bad Slug"}, {"slug": "ab"}, {"name": "a"}, {"venue": ""}, {"start_at": "2030-01-02T10:00:00"},
-    {"end_at": "2030-01-02T10:00:00Z"}, {"registration_deadline": "2030-01-03T00:00:00Z"},
-    {"is_team_event": True}, {"is_team_event": True, "team_size_min": 3, "team_size_max": 2},
-    {"team_size_min": 2}, {"is_team_event": True, "team_size_min": 0, "team_size_max": 51},
-    {"max_participants": 0}, {"prizes": [{"position": 1, "points": 1}] * 2},
-    {"prizes": [{"position": 0, "points": 1}]}, {"prizes": [{"position": 1, "points": -1}]},
-    {"rulebook_url": "javascript:alert(1)"}, {"coordinator_ids": [999]}, {"category": "X"},
+    {"slug": "Bad Slug"}, {"slug": "ab"}, {"name": "a"}, {"category": "X"}, {"category": "   "},
+    {"category": "c" * 61}, {"status": "NOPE"}, {"coordinator_ids": [999]},
 ])
 async def test_create_event_validation(client, admin, patch):
     r = await client.post("/admin/events", headers=admin.headers, json={**NEW, **patch})
@@ -114,10 +108,13 @@ async def test_update_event(client, admin, factory, alice):
     r = await client.patch(url, headers=h, json={"name": "Renamed", "rulebook_url": "https://x.org/a"})
     assert r.json()["name"] == "Renamed"
     assert (await client.patch(url, headers=h, json={"rulebook_url": None})).json()["rulebook_url"] is None
-    for field in ("name", "category", "venue", "start_at", "end_at", "registration_deadline", "is_team_event",
-                  "status", "description"):
+    for field in ("name", "category", "venue", "is_team_event", "status", "description"):
         assert (await client.patch(url, headers=h, json={field: None})).status_code == 422, field
-    assert (await client.patch(url, headers=h, json={"end_at": "2000-01-01T00:00:00Z"})).status_code == 422
+    for bad in ({"venue": ""}, {"prize_pool": -1}, {"rulebook_url": "javascript:alert(1)"}, {"max_participants": 0},
+                {"is_team_event": True}, {"is_team_event": True, "team_size_min": 3, "team_size_max": 2},
+                {"team_size_min": 2}):
+        assert (await client.patch(url, headers=h, json=bad)).status_code == 422, bad
+    assert (await client.patch(url, headers=h, json={"prize_pool": 50000})).json()["prize_pool"] == 50000
     team = {"is_team_event": True, "team_size_min": 1, "team_size_max": 2}
     assert (await client.patch(url, headers=h, json=team)).status_code == 200
     await factory.register(alice, e)
@@ -126,19 +123,81 @@ async def test_update_event(client, admin, factory, alice):
     assert (await client.patch(url, headers=h, json={"max_participants": 1})).json()["spots_left"] == 0
 
 
-async def test_prizes_and_coordinators(client, admin, coord, factory):
+async def test_coordinators(client, admin, coord, factory):
     e = await factory.event()
     url, h = f"/admin/events/{e.id}", admin.headers
-    r = await client.put(url + "/prizes", headers=h, json={"prizes": [{"position": 2, "points": 5}]})
-    assert r.json()["prizes"] == [{"position": 2, "points": 5}]
     r = await client.put(url + "/coordinators", headers=h, json={"staff_ids": [coord.id]})
     assert r.json()["coordinator_ids"] == [coord.id]
     assert (await client.put(url + "/coordinators", headers=h, json={"staff_ids": [admin.id]})).status_code == 422
     # a coordinator demoted to another role is detached
     await client.patch(f"/admin/staff/{coord.id}", headers=h, json={"role": "VIEWER"})
     assert (await client.get(url, headers=h)).json()["coordinator_ids"] == []
-    await execute(Event.__table__.update().values(results_published=True))
-    assert (await client.put(url + "/prizes", headers=h, json={"prizes": []})).status_code == 409
+
+
+@pytest.mark.parametrize("patch", [{"name": "Mine"}, {"category": "Verve"}, {"status": "OPEN"}])
+async def test_only_superadmin_changes_basics(client, coord, factory, patch):
+    e = await factory.event(coordinators=[coord.id])
+    r = await client.patch(f"/admin/events/{e.id}", headers=coord.headers, json=patch)
+    assert r.status_code == 403
+
+
+async def test_categories_suggested_and_custom(client, admin):
+    async def make(slug, category):
+        r = await client.post("/admin/events", headers=admin.headers,
+                              json={"slug": slug, "name": slug, "category": category})
+        assert r.status_code == 201, r.text
+        return r.json()["category"]
+
+    assert await make("aaa", "  roborealm ") == "RoboRealm"
+    assert await make("bbb", "Gaming  Zone") == "Gaming Zone"
+    assert await make("ccc", "gaming zone") == "Gaming Zone"
+
+
+async def test_event_is_hidden_until_it_has_a_banner(client, coord, factory, alice):
+    e = await factory.event(banner=None, coordinators=[coord.id])
+    assert (await client.get(f"/events/{e.slug}")).status_code == 404
+    assert (await client.get("/events")).json() == []
+    assert (await client.post(f"/events/{e.id}/registration", headers=alice.headers)).status_code == 404
+
+    url = f"/admin/events/{e.id}/banner"
+    for name, data in (("a.pdf", PNG), ("a.png", b"not an image"), ("a.webp", PNG)):
+        r = await client.put(url, headers=coord.headers, files={"file": (name, data)})
+        assert r.status_code == 415, name
+    first = (await client.put(url, headers=coord.headers, files={"file": ("a.png", PNG)})).json()["banner_url"]
+    assert (await client.get(f"/events/{e.slug}")).json()["banner_url"] == first
+    assert [x["banner_url"] for x in (await client.get("/events")).json()] == [first]
+
+    old = Path(settings.upload_dir) / str(e.id) / first.rsplit("/", 1)[1]
+    assert old.exists()
+    second = (await client.put(url, headers=coord.headers, files={"file": ("b.png", PNG)})).json()["banner_url"]
+    assert second != first and not old.exists()
+
+
+async def test_volunteer_only_does_check_in(client, desk, factory, alice):
+    e = await factory.event()
+    draft = await factory.event(status=EventStatus.DRAFT)
+    reg = await factory.register(alice, e)
+    h, url = desk.headers, f"/admin/events/{e.id}"
+    assert [x["id"] for x in (await client.get("/admin/events", headers=h)).json()] == [e.id]
+    assert (await client.get(f"/admin/events/{draft.id}/registrations", headers=h)).status_code == 403
+    assert (await client.get(f"{url}/registrations", headers=h)).status_code == 200
+    assert (await client.post(f"{url}/check-in", headers=h, json={"registration_id": reg})).json()["checked_in"]
+    for path in (url, f"{url}/registrations.csv", f"{url}/results", "/admin/candidates", "/admin/accommodation",
+                 "/admin/sponsors"):
+        assert (await client.get(path, headers=h)).status_code == 403, path
+
+
+async def test_coordinator_fills_in_own_name(client, coord, factory):
+    mine = await factory.event(coordinators=[coord.id])
+    theirs = await factory.event()
+    h = coord.headers
+    r = await client.patch(f"/admin/events/{mine.id}", headers=h, json={"coordinator_name": "  Priya   Sharma "})
+    assert r.status_code == 200 and r.json()["coordinator_name"] == "Priya Sharma"
+    assert (await client.get(f"/events/{mine.slug}")).json()["coordinator_name"] == "Priya Sharma"  # public page
+    assert (await client.patch(f"/admin/events/{theirs.id}", headers=h, json={"coordinator_name": "X"})).status_code == 403
+    assert (await client.patch(f"/admin/events/{mine.id}", headers=h, json={"coordinator_name": "a" * 121})).status_code == 422
+    r = await client.patch(f"/admin/events/{mine.id}", headers=h, json={"coordinator_name": "  "})  # blank clears it
+    assert r.json()["coordinator_name"] is None
 
 
 async def test_coordinator_is_limited_to_own_events(client, coord, factory):
@@ -272,7 +331,8 @@ async def test_check_in_team_and_errors(client, desk, factory, alice, bob, cara)
     assert r.status_code == 404
 
 
-# ---------- results and leaderboard ----------
+# ---------- results ----------
+
 async def test_results_publish_and_correct(client, admin, factory, alice, bob, cara):
     e = await factory.event()
     ids = [await factory.register(x, e) for x in (alice, bob, cara)]
@@ -286,17 +346,12 @@ async def test_results_publish_and_correct(client, admin, factory, alice, bob, c
         return await client.post(url + "/publish", headers=h)
 
     assert (await save(1, 1, 3)).status_code == 200
-    board = (await client.get("/leaderboard/individual")).json()
-    assert [(x["username"], x["rank"], x["points"]) for x in board] == [("alice", 1, 100), ("bob", 1, 100),
-                                                                       ("cara", 3, 30)]
+    assert (await client.get(f"/events/{e.slug}/results")).status_code == 200
     await client.post(url + "/publish", headers=h)  # idempotent
-    assert await scalar(select(func.count()).select_from(PointsLedger)) == 3
     await save(2, None, 1)
-    board = (await client.get("/leaderboard/individual")).json()
-    assert [(x["username"], x["points"]) for x in board] == [("cara", 100), ("alice", 60)]
     pub = (await client.get(f"/events/{e.slug}/results")).json()
-    assert [(x["position"], x["points"]) for x in pub] == [(1, 100), (2, 60)]
-    assert (await client.get("/leaderboard/individual?limit=1&offset=1")).json()[0]["rank"] == 2
+    assert [(x["position"], x["name"]) for x in pub] == [(1, "Cara"), (2, "Alice")]
+    assert all("points" not in x for x in pub)
 
 
 async def test_team_results(client, admin, factory, alice, bob):
@@ -305,11 +360,10 @@ async def test_team_results(client, admin, factory, alice, bob):
     rid = await factory.register_team(t, e, [alice, bob])
     url, h = f"/admin/events/{e.id}/results", admin.headers
     r = await client.put(url, headers=h, json={"entries": [{"registration_id": rid, "position": 1}]})
-    assert r.json()["rows"][0]["members"] == ["alice", "bob"] and r.json()["rows"][0]["points"] == 100
+    assert r.json()["rows"][0]["members"] == ["alice", "bob"]
     await client.post(url + "/publish", headers=h)
     pub = (await client.get(f"/events/{e.slug}/results")).json()
     assert len(pub[0]["members"]) == 2 and pub[0]["college"] is None
-    assert len((await client.get("/leaderboard/individual")).json()) == 2
 
 
 @pytest.mark.parametrize("entries", [[], [{"registration_id": 1}] * 2, [{"registration_id": 1, "position": 0}],
@@ -320,15 +374,10 @@ async def test_results_validation(client, admin, factory, entries):
     assert r.status_code == 422
 
 
-@pytest.mark.parametrize("qs", ["limit=0", "limit=201", "offset=-1"])
-async def test_leaderboard_bad_query(client, qs):
-    assert (await client.get(f"/leaderboard/individual?{qs}")).status_code == 422
-
-
 # ---------- candidates, stats, audit ----------
-async def test_candidate_search_detail_block(client, admin, desk, factory, alice, bob):
-    nit = await factory.candidate("pct_100%", is_nitjsr=True, verified=False)
-    h = desk.headers
+async def test_candidate_search_detail_block(client, admin, factory, alice, bob):
+    await factory.candidate("pct_100%", is_nitjsr=True, verified=False)
+    h = admin.headers
 
     async def names(qs):
         return {c["username"] for c in (await client.get(f"/admin/candidates?{qs}", headers=h)).json()}
@@ -413,10 +462,11 @@ async def test_sponsors(client, admin, viewer):
     r = await client.patch(url, headers=h, json={"website_url": None, "name": " New ", "display_order": 5})
     assert (r.json()["website_url"], r.json()["name"], r.json()["display_order"]) == (None, "New", 5)
     logos = lambda: list(Path(settings.upload_dir, "sponsors").glob("*"))
-    for data, ext in ((PNG, ".png"), (b"\xff\xd8\xff0", ".jpg"), (b"RIFF0000WEBPxx", ".webp")):
+    for data, ext in ((PNG, ".png"), (b"\xff\xd8\xff0", ".jpg"), (b"RIFF0000WEBPxx", ".webp"),
+                      (PNG + b"0" * (2 * 1024 * 1024), ".png")):  # 2 MB is fine now: the limit is 3 MB
         r = await client.post(url + "/logo", headers=h, files={"file": ("x.exe", data)})
         assert r.json()["logo_url"].endswith(ext) and len(logos()) == 1
-    for data, code in ((b"<svg/>", 422), (b"", 422), (PNG + b"0" * (2 * 1024 * 1024), 413)):
+    for data, code in ((b"<svg/>", 422), (b"", 422), (PNG + b"0" * (3 * 1024 * 1024), 413)):
         assert (await client.post(url + "/logo", headers=h, files={"file": ("a.png", data)})).status_code == code
     assert (await client.delete(url, headers=h)).status_code == 204 and not logos()
     assert (await client.delete(url, headers=h)).status_code == 404
@@ -431,12 +481,12 @@ async def test_sponsor_validation(client, admin, body):
 
 
 # ---------- accommodation ----------
-async def test_accommodation_flow(client, admin, desk, alice, bob, dave, nit):
+async def test_accommodation_flow(client, admin, alice, bob, dave, nit):
     assert (await client.get("/me/accommodation", headers=nit.headers)).status_code == 403
     assert (await client.get("/me/accommodation", headers=dave.headers)).status_code == 403
     mine = (await client.get("/me/accommodation", headers=alice.headers)).json()
     assert not mine["allotted"] and mine["qr_payload"].endswith("/stay/" + mine["qr_token"])
-    url, h = f"/admin/candidates/{alice.id}/accommodation", desk.headers
+    url, h = f"/admin/candidates/{alice.id}/accommodation", admin.headers
     r = await client.put(url, headers=h, json={"hostel": "  H   1 ", "room_number": "12"})
     assert r.json()["hostel"] == "H 1" and r.json()["allotted"]
     scan = await client.get(f"/accommodation/scan/{mine['qr_token']}")

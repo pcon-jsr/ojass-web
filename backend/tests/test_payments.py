@@ -7,7 +7,6 @@ from app.db import SessionLocal
 from app.models import AuditLog, Candidate, Payment, PaymentStatus as PS
 from app.payments.service import reconcile_pending, settle_payment
 from tests.factories import execute, scalar, scalars
-from tests.util import when
 
 
 async def order(client, who):

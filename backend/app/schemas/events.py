@@ -1,17 +1,25 @@
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import AwareDatetime, BaseModel, Field, HttpUrl, field_validator, model_validator
+from pydantic import BaseModel, BeforeValidator, Field, HttpUrl
 
-from app.models import EventCategory, EventStatus, Gender, RegistrationStatus, StaffRole
+from app.models import EVENT_CATEGORIES, EventStatus, Gender, RegistrationStatus, StaffRole
+
+_KNOWN = {c.lower(): c for c in EVENT_CATEGORIES}
 
 
-def event_rule_error(*, start_at, end_at, registration_deadline, is_team_event,
-                     team_size_min, team_size_max) -> str | None:
-    """Business rules shared by create and update. Returns an error message or None."""
-    if end_at <= start_at:
-        return "end_at must be after start_at"
-    if registration_deadline > end_at:
-        return "registration_deadline must not be after end_at"
+def _category(v):
+    """Tidy the typed name, and use the standard spelling for the suggested categories."""
+    if not isinstance(v, str):
+        return v
+    v = " ".join(v.split())
+    return _KNOWN.get(v.lower(), v)
+
+
+Category = Annotated[str, BeforeValidator(_category), Field(min_length=2, max_length=60)]
+
+
+def team_rule_error(*, is_team_event, team_size_min, team_size_max) -> str | None:
     if is_team_event:
         if team_size_min is None or team_size_max is None:
             return "team events need team_size_min and team_size_max"
@@ -22,74 +30,33 @@ def event_rule_error(*, start_at, end_at, registration_deadline, is_team_event,
     return None
 
 
-class PrizeIn(BaseModel):
-    position: int = Field(ge=1, le=100)
-    points: int = Field(ge=0, le=100000)
-
-
-class PrizeOut(PrizeIn):
-    pass
-
-
-def _unique_positions(prizes: list[PrizeIn]) -> list[PrizeIn]:
-    if len({p.position for p in prizes}) != len(prizes):
-        raise ValueError("each prize position can appear only once")
-    return prizes
-
-
 class EventCreate(BaseModel):
+    """What the superadmin fills in. The coordinator adds everything else later."""
+
     slug: str = Field(min_length=3, max_length=80, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
     name: str = Field(min_length=2, max_length=120)
-    category: EventCategory
-    description: str = Field(default="", max_length=20000)
-    venue: str = Field(min_length=1, max_length=120)
-    start_at: AwareDatetime
-    end_at: AwareDatetime
-    registration_deadline: AwareDatetime
-    rulebook_url: HttpUrl | None = None
-    is_team_event: bool = False
-    team_size_min: int | None = Field(default=None, ge=1, le=50)
-    team_size_max: int | None = Field(default=None, ge=1, le=50)
-    max_participants: int | None = Field(default=None, ge=1)
+    category: Category
     status: EventStatus = EventStatus.DRAFT
-    prizes: list[PrizeIn] = []
     coordinator_ids: list[int] = []
-
-    _prizes_ok = field_validator("prizes")(_unique_positions)
-
-    @model_validator(mode="after")
-    def rules(self):
-        err = event_rule_error(
-            start_at=self.start_at, end_at=self.end_at, registration_deadline=self.registration_deadline,
-            is_team_event=self.is_team_event, team_size_min=self.team_size_min, team_size_max=self.team_size_max,
-        )
-        if err:
-            raise ValueError(err)
-        return self
 
 
 class EventUpdate(BaseModel):
     """PATCH: send only the fields to change."""
 
+    # superadmin only
     name: str | None = Field(default=None, min_length=2, max_length=120)
-    category: EventCategory | None = None
+    category: Category | None = None
+    status: EventStatus | None = None
+    # event coordinator (and superadmin)
     description: str | None = Field(default=None, max_length=20000)
     venue: str | None = Field(default=None, min_length=1, max_length=120)
-    start_at: AwareDatetime | None = None
-    end_at: AwareDatetime | None = None
-    registration_deadline: AwareDatetime | None = None
+    coordinator_name: str | None = Field(default=None, max_length=120)  # null or blank clears it
+    prize_pool: int | None = Field(default=None, ge=0, le=100_000_000)
     rulebook_url: HttpUrl | None = None
     is_team_event: bool | None = None
     team_size_min: int | None = Field(default=None, ge=1, le=50)
     team_size_max: int | None = Field(default=None, ge=1, le=50)
     max_participants: int | None = Field(default=None, ge=1)
-    status: EventStatus | None = None
-
-
-class PrizesIn(BaseModel):
-    prizes: list[PrizeIn]
-
-    _ok = field_validator("prizes")(_unique_positions)
 
 
 class CoordinatorsIn(BaseModel):
@@ -100,11 +67,11 @@ class EventSummaryOut(BaseModel):
     id: int
     slug: str
     name: str
-    category: EventCategory
+    category: str
     venue: str
-    start_at: datetime
-    end_at: datetime
-    registration_deadline: datetime
+    coordinator_name: str | None
+    prize_pool: int | None
+    banner_url: str | None
     rulebook_url: str | None
     is_team_event: bool
     team_size_min: int | None
@@ -127,7 +94,6 @@ class MaterialOut(BaseModel):
 
 class EventDetailOut(EventSummaryOut):
     description: str
-    prizes: list[PrizeOut]
     results_published: bool
     materials: list[MaterialOut] = []
 

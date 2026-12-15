@@ -21,7 +21,7 @@ import {
     categories,
     regStatuses,
     date,
-    dateInput,
+    money,
     num,
     link,
     external,
@@ -32,36 +32,6 @@ const base = '/admin/events';
 
 // full-width box in the event page grid
 const wide = s => (s.classList.add('wide'), s);
-
-function prizeEditor(prizes = []) {
-    const rows = el('div', { class: 'prize-rows' });
-    function add(p = {}) {
-        const pos = field('position', 'Position', {
-            type: 'number',
-            min: 1,
-            max: 100,
-            required: true,
-            value: p.position
-        }), points = field('points', 'Points', {
-            type: 'number',
-            min: 0,
-            max: 100000,
-            required: true,
-            value: p.points
-        });
-        const row = el('div', { class: 'fields prize-row' }, pos, points, button('Remove', () => row.remove()));
-        rows.append(row);
-    }
-    for (const p of prizes)
-        add(p);
-    return {
-        node: el('div', { class: 'prize-editor full-width' }, rows, button('Add prize', () => add())),
-        read: () => Array.from(rows.children, r => ({
-            position: Number(r.querySelector('[name=position]').value),
-            points: Number(r.querySelector('[name=points]').value)
-        }))
-    };
-}
 
 function coordinatorField(staff, ids = []) {
     const select = el('select', {
@@ -80,103 +50,73 @@ function coordinatorField(staff, ids = []) {
     };
 }
 
-function eventFields(event = {}, create = false) {
-    const information = [
-        ...(create ? [field('slug', 'Slug', {
-            required: true,
-            pattern: '[a-z0-9]+(-[a-z0-9]+)*',
-            minlength: 3,
-            maxlength: 80,
-        })] : []),
-        field('name', 'Name', {
-            required: true,
-            minlength: 2,
-            maxlength: 120,
-            value: event.name,
-        }),
-        field('category', 'Category', {
-            options: categories,
-            value: event.category || 'TECHNICAL',
-        }),
-        field('status', 'Status', {
-            options: statuses,
-            value: event.status || 'DRAFT',
-        }),
-        field('venue', 'Venue', {
-            required: true,
-            maxlength: 120,
-            value: event.venue,
-            fullWidth: true,
-        }),
-        field('description', 'Description', {
-            type: 'textarea',
-            maxlength: 20000,
-            value: event.description,
-        }),
-        field('rulebook_url', 'External rulebook URL', {
-            type: 'url',
-            value: event.rulebook_url,
-        }),
-    ];
-
-    const schedule = [
-        ['start_at', 'Start date and time'],
-        ['end_at', 'End date and time'],
-        ['registration_deadline', 'Registration deadline (local time)'],
-    ].map(([key, label]) => field(key, label, {
-        type: 'datetime-local',
+// text box that suggests categories but accepts a new one
+function categoryField(value, existing = []) {
+    const node = field('category', 'Category (pick one or type a new one)', {
         required: true,
-        value: dateInput(event[key]),
-    }));
+        minlength: 2,
+        maxlength: 60,
+        list: 'event-categories',
+        autocomplete: 'off',
+        value
+    });
+    const all = [...new Set([...categories, ...existing])];
+    node.append(el('datalist', { id: 'event-categories' }, all.map(c => el('option', { value: c }))));
+    return node;
+}
 
-    const registration = [
-        field('is_team_event', 'Entry type', {
-            options: [['false', 'Individual'], ['true', 'Team']],
-            value: String(event.is_team_event ?? false),
-        }),
-        field('max_participants', 'Maximum entries (blank = unlimited)', {
-            type: 'number',
-            min: 1,
-            value: event.max_participants,
-        }),
-        field('team_size_min', 'Minimum team size', {
-            type: 'number',
-            min: 1,
-            max: 50,
-            value: event.team_size_min,
-        }),
-        field('team_size_max', 'Maximum team size', {
-            type: 'number',
-            min: 1,
-            max: 50,
-            value: event.team_size_max,
-        }),
-    ];
+// the only fields a superadmin sets (plus the coordinators)
+const basicFields = (event, existing) => [
+    field('name', 'Name', { required: true, minlength: 2, maxlength: 120, value: event.name }),
+    categoryField(event.category, existing),
+    field('status', 'Status', { options: statuses, value: event.status || 'DRAFT' }),
+];
 
+// everything else, filled in by the event coordinator from Manage
+function detailFields(e) {
     return [
-        formGroup('General information', information),
-        formGroup('Schedule (local time)', schedule),
-        formGroup('Registration and team settings', registration),
+        formGroup('Banner image', [
+            field('file', e.banner_url ? 'Replace banner (PNG, JPG or WebP, max 3 MB)' : 'Banner, required (PNG, JPG or WebP, max 3 MB)', {
+                type: 'file',
+                required: !e.banner_url,
+                accept: 'image/png,image/jpeg,image/webp'
+            })
+        ]),
+        formGroup('About the event', [
+            field('venue', 'Venue', { required: true, maxlength: 120, value: e.venue }),
+            field('coordinator_name', 'Event coordinator (shown on the event page)', { maxlength: 120, value: e.coordinator_name }),
+            field('prize_pool', 'Prize pool (₹)', { type: 'number', min: 0, max: 100000000, step: 1, value: e.prize_pool }),
+            field('description', 'Description', { type: 'textarea', maxlength: 20000, value: e.description }),
+            field('rulebook_url', 'Rulebook link (or upload a PDF under Rulebook and files)', { type: 'url', value: e.rulebook_url }),
+        ]),
+        formGroup('Registration and team settings', [
+            field('is_team_event', 'Entry type', {
+                options: [['false', 'Individual'], ['true', 'Team']],
+                value: String(e.is_team_event ?? false),
+            }),
+            field('max_participants', 'Maximum entries (blank = unlimited)', { type: 'number', min: 1, value: e.max_participants }),
+            field('team_size_min', 'Minimum team size', { type: 'number', min: 1, max: 50, value: e.team_size_min }),
+            field('team_size_max', 'Maximum team size', { type: 'number', min: 1, max: 50, value: e.team_size_max }),
+        ]),
     ];
 }
 
-function eventBody(d, original = null) {
+function detailBody({ file, ...d }) {
     const team = d.is_team_event === 'true';
-    const result = {
+    return {
         ...d,
         is_team_event: team,
         team_size_min: team ? num(d.team_size_min) : null,
         team_size_max: team ? num(d.team_size_max) : null,
         max_participants: num(d.max_participants),
+        prize_pool: num(d.prize_pool),
+        coordinator_name: d.coordinator_name || null,
         rulebook_url: d.rulebook_url || null
     };
-    delete result.position;
-    delete result.points;
-    delete result.staff_ids;
-    for (const k of ['start_at', 'end_at', 'registration_deadline'])
-        result[k] = original && d[k] === dateInput(original[k]) ? original[k] : new Date(d[k]).toISOString();
-    return result;
 }
+
+// only what differs from the saved event
+const changed = (body, e) => Object.fromEntries(Object.entries(body).filter(([key, value]) => value !== e[key]));
 
 // team size fields only apply to team events
 function teamSync(f) {
@@ -191,15 +131,7 @@ function teamSync(f) {
     sync();
 }
 
-function eventForm(e, create, onSubmit, extra = []) {
-    const f = form([...eventFields(e, create), ...extra], create ? 'Create event' : 'Save event', onSubmit);
-    teamSync(f);
-    return f;
-}
-
-function eventModal(title, e, create, onSubmit, extra = []) {
-    modal(title, [...eventFields(e, create), ...extra], create ? 'Create event' : 'Save event', onSubmit, { wide: true, setup: teamSync });
-}
+const rupees = v => v == null ? null : money(v * 100);
 
 function person(p) {
     return details({
@@ -214,13 +146,16 @@ function person(p) {
     });
 }
 
-function roster(r) {
+function roster(r, person) {
     if (r.team)
-        return el('details', {}, el('summary', {}, `${r.team.name} (${r.team.team_username})`), el('p', {}, `Leader: ${r.team.leader_username}`), r.team.members.map(person));
+        return el('details', {}, el('summary', {}, `${r.team.name} (${r.team.team_username})`), el('p', {}, `Leader: ${r.team.leader_username}`), r.team.members.map(p => person(p)));
     return r.candidate ? el('details', {}, el('summary', {}, `${r.candidate.name} (${r.candidate.ojass_id ?? r.candidate.username})`), person(r.candidate)) : '—';
 }
 
-async function registrations(root, staff, e) {
+const personAtDesk = p => details({ name: p.name, ojass_id: p.ojass_id, college: p.college });
+
+export async function registrations(root, staff, e, { checkinOnly = false } = {}) {
+    const show = checkinOnly ? personAtDesk : person;
     const path = `${base}/${e.id}`, content = el('div'), last = el('div');
     let status = '';
     const writable = canCheckIn(staff) && !['DRAFT', 'CANCELLED'].includes(e.status);
@@ -236,7 +171,7 @@ async function registrations(root, staff, e) {
             'Actions'
         ], rows.map(r => [
             r.id,
-            roster(r),
+            roster(r, show),
             r.status,
             r.checked_in,
             r.position,
@@ -259,7 +194,7 @@ async function registrations(root, staff, e) {
             registration_id: res.registration_id,
             checked_in: res.checked_in,
             already_checked_in: res.already_checked_in
-        }), roster({ candidate: res.scanned, team: res.team }));
+        }), roster({ candidate: res.scanned, team: res.team }, show));
         await load();
         notice(res.already_checked_in ? 'Already checked in.' : 'Checked in successfully.');
     }
@@ -278,7 +213,7 @@ async function registrations(root, staff, e) {
     root.append(wide(section('Registrations', form([field('status', 'Status', { options: [['', 'All'], ...regStatuses] })], 'Filter', async (d) => {
         status = d.status;
         await load();
-    }, { variant: 'filter' }), actions(button('Refresh', load), button('Export CSV', () => download(`${path}/registrations.csv` + query({ status }), `${e.slug}-registrations.csv`))), content)));
+    }, { variant: 'filter' }), actions(button('Refresh', load), checkinOnly ? null : button('Export CSV', () => download(`${path}/registrations.csv` + query({ status }), `${e.slug}-registrations.csv`))), content)));
     await load();
 }
 
@@ -311,8 +246,7 @@ async function results(root, staff, e, onPublish) {
                 r.people.map(p => `${p.name} (${p.ojass_id ?? p.username})`).join(', '),
                 r.checked_in,
                 input,
-                r.position,
-                r.points
+                r.position
             ];
         });
         const dirty = () => Array.from(inputs, ([registration_id, { input, old }]) => ({
@@ -337,7 +271,7 @@ async function results(root, staff, e, onPublish) {
         const publish = button(data.results_published ? 'Publish corrections' : 'Publish results', async () => {
             if (dirty().length)
                 throw Error('Save your draft changes before publishing.');
-            if (!confirmAction('Publish saved positions and update points? Results will be public.'))
+            if (!confirmAction('Publish the saved positions? Results will be public.'))
                 return;
             const published = await api(`${path}/publish`, { method: 'POST' });
             render(published);
@@ -350,8 +284,7 @@ async function results(root, staff, e, onPublish) {
             'Members',
             'Checked in',
             'Draft position',
-            'Published position',
-            'Saved draft points'
+            'Published position'
         ], rows), editable ? actions(save, publish) : null);
     }
     root.append(wide(section('Results', el('p', { class: 'muted' }, 'Blank position clears it. Equal positions are allowed. Save draft changes before publishing.'), button('Refresh results', load), container)));
@@ -359,79 +292,58 @@ async function results(root, staff, e, onPublish) {
 }
 
 export async function events(root, staff, id) {
-    if (!id) {
-        heading(root, 'Events');
-        if (isSuper(staff)) {
-            const add = addButton('Create event', async () => {
-                const staffList = await api('/admin/staff'), coordinators = coordinatorField(staffList), prizes = prizeEditor();
-                eventModal('Create event', {}, true, async (d, close) => {
-                    const created = await api(base, {
-                        method: 'POST',
-                        body: {
-                            ...eventBody(d),
-                            prizes: prizes.read(),
-                            coordinator_ids: coordinators.read()
-                        }
-                    });
-                    close();
-                    if (!root.isConnected) return;
-                    history.pushState(null, '', `#events/${created.id}`);
-                    root.replaceChildren();
-                    await eventDetail(root, staff, created, staffList);
-                    notice('Event created.');
-                }, [formGroup('Prize positions', [prizes.node]), formGroup('Coordinators', [coordinators.node])]);
-            });
-            root.append(el('div', { class: 'toolbar' }, add));
-        }
-        await paginated(root, [], p => api(base + query(p)), rows => table([
-            'ID',
-            'Name',
-            'Category',
-            'Status',
-            'Venue',
-            'Start',
-            'Registered',
-            'Spots left',
-            'Actions'
-        ], rows.map(e => [
-            e.id,
-            e.name,
-            e.category,
-            e.status,
-            e.venue,
-            date(e.start_at),
-            e.registered_count,
-            e.spots_left,
-            link('Manage', `#events/${e.id}`)
-        ])), { limit: 100 });
+    if (id) {
+        const e = await api(`${base}/${id}`);
+        await eventDetail(root, staff, e);
         return;
     }
-    if (id === 'new') {
-        if (!isSuper(staff))
-            throw Error('Only superadmins can create events.');
-        heading(root, 'Create event');
-        root.append(link('← Back to events', '#events'));
-        const staffList = await api('/admin/staff'), coordinators = coordinatorField(staffList), prizes = prizeEditor();
-        root.append(section('Event information', eventForm({}, true, async (d) => {
-            const created = await api(base, {
-                method: 'POST',
-                body: {
-                    ...eventBody(d),
-                    prizes: prizes.read(),
-                    coordinator_ids: coordinators.read()
-                }
-            });
-            if (!root.isConnected) return;
-            history.pushState(null, '', `#events/${created.id}`);
-            root.replaceChildren();
-            await eventDetail(root, staff, created, staffList);
-            notice('Event created.');
-        }, [formGroup('Prize positions', [prizes.node]), formGroup('Coordinators', [coordinators.node])])));
-        return;
+    heading(root, isSuper(staff) ? 'Events' : 'My events');
+    if (isSuper(staff)) {
+        const add = addButton('Create event', async () => {
+            const [staffList, existing] = await Promise.all([api('/admin/staff'), api(`${base}?limit=200`)]);
+            const coordinators = coordinatorField(staffList);
+            modal('Create event', [
+                field('slug', 'Slug (used in the web address)', {
+                    required: true,
+                    pattern: '[a-z0-9]+(-[a-z0-9]+)*',
+                    minlength: 3,
+                    maxlength: 80,
+                }),
+                ...basicFields({}, existing.map(e => e.category)),
+                coordinators.node
+            ], 'Create event', async ({ staff_ids, ...d }, close) => {
+                const created = await api(base, { method: 'POST', body: { ...d, coordinator_ids: coordinators.read() } });
+                close();
+                if (!root.isConnected) return;
+                history.pushState(null, '', `#events/${created.id}`);
+                root.replaceChildren();
+                await eventDetail(root, staff, created, staffList);
+                notice('Event created. The coordinator can now fill in the rest.');
+            }, { wide: true });
+        });
+        root.append(el('div', { class: 'toolbar' }, add));
     }
-    const path = `${base}/${id}`;
-    const e = await api(path);
-    await eventDetail(root, staff, e);
+    await paginated(root, [], p => api(base + query(p)), rows => table([
+        'ID',
+        'Name',
+        'Category',
+        'Status',
+        'Venue',
+        'Banner',
+        'Registered',
+        'Spots left',
+        'Actions'
+    ], rows.map(e => [
+        e.id,
+        e.name,
+        e.category,
+        e.status,
+        e.venue,
+        e.banner_url ? 'Added' : 'Missing',
+        e.registered_count,
+        e.spots_left,
+        link('Manage', `#events/${e.id}`)
+    ])), { limit: 100 });
 }
 
 async function eventDetail(root, staff, e, staffList = null) {
@@ -475,33 +387,47 @@ async function eventDetail(root, staff, e, staffList = null) {
     function renderSettings() {
         settings.replaceChildren();
         const edit = canEditEvent(staff);
-        const summary = { ...e };
-        delete summary.materials;
-        delete summary.prizes;
-        delete summary.coordinator_ids;
-        for (const k of ['start_at', 'end_at', 'registration_deadline'])
-            summary[k] = date(summary[k]);
-        summary.rulebook_url = e.rulebook_url ? external('Open rulebook', e.rulebook_url) : null;
-        settings.append(wide(section('Event details', details(summary), edit ? actions(button('Edit event', () => {
-            eventModal(`Edit ${e.name}`, e, false, async (d, close) => {
-                const updated = await api(path, {
-                    method: 'PATCH',
-                    body: Object.fromEntries(Object.entries(eventBody(d, e)).filter(([key, value]) => value !== e[key]))
+        const banner = e.banner_url && fileLink(e.banner_url);
+        const summary = {
+            category: e.category,
+            status: e.status,
+            venue: e.venue,
+            coordinator: e.coordinator_name,
+            prize_pool: rupees(e.prize_pool),
+            entry_type: e.is_team_event ? `Team of ${e.team_size_min} to ${e.team_size_max}` : 'Individual',
+            max_entries: e.max_participants ?? 'Unlimited',
+            registered: e.registered_count,
+            description: e.description,
+            rulebook: e.rulebook_url ? external('Open rulebook', e.rulebook_url) : null
+        };
+        settings.append(wide(section('Event details',
+            banner ? el('img', { class: 'banner-preview', src: banner, alt: `Banner for ${e.name}` })
+                : el('p', { class: 'muted' }, 'No banner yet. This event stays hidden on the website until one is uploaded.'),
+            details(summary),
+            edit ? actions(button(e.banner_url ? 'Edit details' : 'Add details and banner', () => {
+                modal(`Details for ${e.name}`, detailFields(e), 'Save details', async (d, close, f) => {
+                    const body = changed(detailBody(d), e);
+                    if (Object.keys(body).length)
+                        e = await api(path, { method: 'PATCH', body });
+                    const file = f.elements.file.files[0];
+                    if (file) {
+                        const data = new FormData();
+                        data.append('file', file);
+                        e = await api(`${path}/banner`, { method: 'PUT', body: data });
+                    }
+                    close();
+                    await refreshEvent(e);
+                    notice('Event updated.');
+                }, { wide: true, setup: teamSync });
+            }), isSuper(staff) ? button('Edit name, category, status', async () => {
+                const existing = await api(`${base}?limit=200`);
+                modal(`Edit ${e.name}`, basicFields(e, existing.map(x => x.category)), 'Save', async (d, close) => {
+                    const updated = await api(path, { method: 'PATCH', body: changed(d, e) });
+                    close();
+                    await refreshEvent(updated);
+                    notice('Event updated.');
                 });
-                close();
-                await refreshEvent(updated);
-                notice('Event updated.');
-            });
-        })) : null)));
-        settings.append(section('Prizes', table(['Position', 'Points'], e.prizes.map(p => [p.position, p.points])), edit && !e.results_published ? actions(button('Edit prizes', () => {
-            const prize = prizeEditor(e.prizes);
-            modal('Edit prizes', [prize.node], 'Save prizes', async (d, close) => {
-                const updated = await api(`${path}/prizes`, { method: 'PUT', body: { prizes: prize.read() } });
-                close();
-                await refreshEvent(updated);
-                notice('Prizes updated.');
-            });
-        })) : null, e.results_published ? el('p', { class: 'muted' }, 'Prizes are locked after publication.') : null));
+            }) : null) : null)));
         const assigned = e.coordinator_ids.map(id => staffList.find(s => s.id === id)?.username ?? `#${id}`);
         settings.append(section('Coordinators', el('p', {}, assigned.join(', ') || 'None'), isSuper(staff) ? actions(button('Edit coordinators', () => {
             const c = coordinatorField(staffList, e.coordinator_ids);
@@ -514,8 +440,8 @@ async function eventDetail(root, staff, e, staffList = null) {
         })) : null));
         let addMaterial = null;
         if (edit) {
-            addMaterial = addButton('Upload material', () => {
-                modal('Upload material', [
+            addMaterial = addButton('Upload file', () => {
+                modal('Upload file', [
                     field('title', 'Title', { required: true, maxlength: 120 }),
                     field('kind', 'Kind', { options: ['MATERIAL', 'RULEBOOK'] }),
                     field('file', 'File', {
@@ -531,7 +457,7 @@ async function eventDetail(root, staff, e, staffList = null) {
                 });
             });
         }
-        settings.append(wide(section('Materials', addMaterial ? el('div', { class: 'toolbar' }, addMaterial) : null, table(['Title', 'Kind', 'File', 'Bytes', 'Uploaded', 'Actions'], e.materials.map(m => [
+        settings.append(wide(section('Rulebook and files', addMaterial ? el('div', { class: 'toolbar' }, addMaterial) : null, table(['Title', 'Kind', 'File', 'Bytes', 'Uploaded', 'Actions'], e.materials.map(m => [
             m.title,
             m.kind,
             fileLink(m.url) ? external(m.original_name, fileLink(m.url)) : 'Unavailable',

@@ -2,7 +2,6 @@
 import runpy
 from pathlib import Path
 
-import pytest
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 

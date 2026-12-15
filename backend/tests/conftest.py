@@ -18,7 +18,6 @@ os.environ.update({
     "RAZORPAY_WEBHOOK_SECRET": "unit_webhook_secret", "REGISTRATION_FEE_PAISE": "50000",
     "NITJSR_FEE_PAISE": "30000", "SMTP_HOST": "", "FRONTEND_URL": "http://frontend.test",
     "CORS_ORIGINS": "http://frontend.test", "FEST_YEAR": "27", "MAX_UPLOAD_MB": "1",
-    "RATE_LIMIT_ENABLED": "true", "ALLOW_TEST_PAYMENTS": "false",
 })
 
 import asyncpg  # noqa: E402
@@ -55,7 +54,9 @@ async def _ensure_database() -> None:
 async def _database():
     await _ensure_database()
     async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.drop_all)
+        # wipe the whole schema (not just the tables we know), so tables from older versions cannot get in the way
+        await conn.execute(text("DROP SCHEMA public CASCADE"))
+        await conn.execute(text("CREATE SCHEMA public"))
         await conn.run_sync(Base.metadata.create_all)
         await conn.execute(text("CREATE SEQUENCE IF NOT EXISTS ojass_id_seq START 1"))
     yield
@@ -170,7 +171,7 @@ async def coord(factory):
 
 @pytest_asyncio.fixture
 async def desk(factory):
-    return await factory.staff(StaffRole.DESK_VOLUNTEER, "desk1")
+    return await factory.staff(StaffRole.VOLUNTEER, "desk1")
 
 
 @pytest_asyncio.fixture

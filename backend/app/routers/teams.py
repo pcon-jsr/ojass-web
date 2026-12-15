@@ -83,7 +83,7 @@ async def _team_out(db: AsyncSession, team: Team, c: Candidate) -> TeamOut:
     regs = (await db.execute(
         select(Registration, Event).join(Event, Event.id == Registration.event_id)
         .where(Registration.team_id == team.id, Registration.status != RegistrationStatus.WITHDRAWN)
-        .order_by(Event.start_at, Registration.id)
+        .order_by(Event.name, Registration.id)
     )).all()
     snapshots: dict[int, set[int]] = {}
     if regs:
@@ -313,8 +313,8 @@ async def team_eligibility(team_id: int, c: Candidate = Depends(current_candidat
     counts = active_count_subquery()
     events = (await db.execute(
         select(Event, func.coalesce(counts.c.n, 0)).outerjoin(counts, counts.c.event_id == Event.id)
-        .where(Event.is_team_event.is_(True), Event.status == EventStatus.OPEN)
-        .order_by(Event.start_at, Event.id)
+        .where(Event.is_team_event.is_(True), Event.status == EventStatus.OPEN, Event.banner_file.is_not(None))
+        .order_by(Event.name, Event.id)
     )).all()
     entered = set(await db.scalars(select(Registration.event_id).where(
         Registration.team_id == team.id, Registration.status == RegistrationStatus.ACTIVE)))
@@ -334,7 +334,7 @@ async def register_team(team_id: int, event_id: int, c: Candidate = Depends(curr
     # Lock order is always event, then team. Two teams entering the same event queue up on the
     # event row, so capacity and the "one team per person per event" rule cannot be raced past.
     event = await db.scalar(select(Event).where(Event.id == event_id).with_for_update())
-    if event is None or event.status == EventStatus.DRAFT:
+    if event is None or event.status == EventStatus.DRAFT or event.banner_file is None:
         raise HTTPException(status_code=404, detail="Event not found")
     team = await _team_for_member(db, team_id, c, lock=True)
     _leader_only(team, c)
@@ -373,16 +373,15 @@ async def withdraw_team(team_id: int, event_id: int, c: Candidate = Depends(curr
                         db: AsyncSession = Depends(get_session)):
     team = await _team_for_member(db, team_id, c)
     _leader_only(team, c)
-    row = (await db.execute(
-        select(Registration, Event).join(Event, Event.id == Registration.event_id)
+    reg = await db.scalar(
+        select(Registration)
         .where(Registration.event_id == event_id, Registration.team_id == team.id,
                Registration.status == RegistrationStatus.ACTIVE)
-        .with_for_update(of=Registration)
-    )).first()
-    if row is None:
+        .with_for_update()
+    )
+    if reg is None:
         raise HTTPException(status_code=404, detail="This team is not registered for that event")
-    reg, event = row
-    if reg.position is not None or datetime.now(timezone.utc) > event.registration_deadline:
+    if reg.position is not None:
         raise HTTPException(status_code=409, detail="Withdrawal is closed. Contact the organisers.")
     reg.status = RegistrationStatus.WITHDRAWN
     reg.checked_in = False

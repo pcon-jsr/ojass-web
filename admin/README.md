@@ -1,0 +1,36 @@
+# Admin panel (`admin/`)
+
+The staff panel at `https://admin.<domain>`. Astro, built to static files and served by Caddy. Plain JavaScript, no framework.
+
+Staff log in with the username and password made on first start (`ADMIN_USERNAME` / `ADMIN_PASSWORD` in `.env`) or created later under *Staff*.
+What a person sees depends on their role (see the root README); the API enforces the same rules.
+
+## Views (`src/scripts/views/`)
+
+| View | For |
+|---|---|
+| `overview.js` | Dashboard numbers, audit log, own account and password |
+| `events.js` | Create and edit events (banner, rulebooks, coordinator name, team size), registrations, CSV export, check-in, results |
+| `checkin.js` | Volunteers: look a participant up by OJASS ID and check them in |
+| `candidates.js`, `payments.js` | Search participants and payments |
+| `accommodation.js` | Allot hostels and rooms |
+| `sponsors.js` | Sponsors with tier, order, website and logo (max 3 MB) |
+| `staff.js` | Add staff and change roles |
+
+## Code layout
+
+```
+src/
+  pages/index.astro   the single page; main.js shows the views a role may open
+  components/         layout pieces (header, nav, table, form, modal), CSS beside each
+  scripts/            api.js (fetch helper and session), ui.js (small DOM helpers), views/
+  styles/global.css
+```
+
+## Working on it without Docker
+
+```bash
+cd admin
+npm install
+npm run dev        # http://localhost:4321
+```

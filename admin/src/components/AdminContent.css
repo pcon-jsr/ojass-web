@@ -20,7 +20,7 @@
 .admin-content > div > a, .admin-content section > button { justify-self: start; }
 .admin-content > div > a { font-weight: 500; text-decoration: none; }
 .admin-content > div > a:hover { text-decoration: underline; }
-.admin-content div:empty:not(.fields):not(.prize-rows) { display: none; }
+.admin-content div:empty:not(.fields) { display: none; }
 
 .admin-content section .is-filter { padding: 0; background: none; border: 0; }
 
@@ -116,3 +116,5 @@
     .admin-content dt { padding-bottom: 0; border-bottom: 0; }
     .admin-content dd { padding-top: 2px; }
 }
+
+.banner-preview { display: block; width: 100%; max-width: 480px; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--border); }

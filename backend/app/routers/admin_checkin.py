@@ -18,11 +18,11 @@ router = APIRouter(prefix="/admin/events", tags=["admin-checkin"])
 
 
 async def _event_for_checkin(db: AsyncSession, staff: Staff, event_id: int) -> Event:
-    """Desk volunteers and superadmins can check in at any event; coordinators only at their own."""
+    """Volunteers and superadmins can check in at any event; coordinators only at their own."""
     event = await db.scalar(select(Event).where(Event.id == event_id))
     if event is None:
         raise HTTPException(status_code=404, detail="Event not found")
-    if staff.role in (StaffRole.SUPERADMIN, StaffRole.DESK_VOLUNTEER):
+    if staff.role in (StaffRole.SUPERADMIN, StaffRole.VOLUNTEER):
         pass
     elif staff.role == StaffRole.EVENT_COORDINATOR:
         mine = await db.scalar(select(exists().where(

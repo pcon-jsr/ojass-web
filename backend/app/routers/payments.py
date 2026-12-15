@@ -36,6 +36,8 @@ async def create_order(
         raise HTTPException(status_code=403, detail="Verify your email before paying")
     if await _has_success(db, c.id):
         raise HTTPException(status_code=409, detail="Already paid")
+    if not c.avatar_file:  # activation step 1 is the profile picture, step 2 is this payment
+        raise HTTPException(status_code=403, detail="Add your profile picture before paying")
 
     # reuse a recent unpaid order instead of creating a new one every click
     recent = await db.scalar(

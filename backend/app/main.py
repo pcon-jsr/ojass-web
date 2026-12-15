@@ -10,15 +10,12 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-## roumtesss by ayusss
 from app.routers import (
     accommodation, admin_accommodation, admin_auth, admin_candidates, admin_checkin, admin_events,
     admin_materials, admin_overview, admin_payments, admin_results, admin_sponsors, admin_staff,
     auth, events, me, payments, results, sponsors, teams,
 )
 
-
-## docker compose logs for these logs
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
 is_dev = settings.env == "dev"
@@ -49,8 +46,6 @@ async def bad_database_input(request: Request, exc: DBAPIError):
     return JSONResponse(status_code=422, content={"detail": "Invalid input"})
 
 
-## ADD_tulululuters <3<3 hehe
-
 # staff-facing
 for r in (admin_auth, admin_events, admin_materials, admin_checkin, admin_candidates,
           admin_payments, admin_staff, admin_overview, admin_results, admin_sponsors,
@@ -64,18 +59,18 @@ for r in (auth, me, events, teams, payments, results, sponsors, accommodation):
 
 @app.get("/")
 async def home():
-    return "Ojass'27 Backend API - Refer to http://localhost:8000/docs for API docs."
+    return "OJASS API"
 
 
 @app.get("/health")
 async def health() -> dict:
-    """service ok not ok"""
+    """Is the API process up? (used by Docker)"""
     return {"status": "ok"}
 
 
 @app.get("/health/ready")
 async def ready(session: AsyncSession = Depends(get_session)) -> dict:
-    """DB RUNNIN HUSS HUSS HUSS"""
+    """Can the API reach the database?"""
     try:
         await session.execute(text("SELECT 1"))
     except Exception:

@@ -1,13 +1,14 @@
-export const roles = ['SUPERADMIN', 'EVENT_COORDINATOR', 'DESK_VOLUNTEER', 'VIEWER'];
+export const roles = ['SUPERADMIN', 'EVENT_COORDINATOR', 'VOLUNTEER', 'VIEWER'];
 export const statuses = ['DRAFT', 'OPEN', 'CLOSED', 'ONGOING', 'COMPLETED', 'CANCELLED'];
-export const categories = ['CULTURAL', 'TECHNICAL', 'GENERAL', 'MISCELLANEOUS'];
+// suggestions only: a superadmin can type a new category
+export const categories = ['AeroBlitz', 'CodeStorm', 'Departmental', 'Entreprenia', 'Genesis', 'Hydrobotica', 'Pixelverse', 'Quizchronicals', 'Reverberate', 'RoboRealm', 'Verve'];
 export const regStatuses = ['ACTIVE', 'WITHDRAWN', 'DISQUALIFIED'];
 export const payStatuses = ['PENDING', 'SUCCESS', 'FAILED', 'REFUNDED'];
 export const tiers = ['TITLE', 'PLATINUM', 'GOLD', 'SILVER', 'PARTNER'];
 export const isSuper = staff => staff.role === 'SUPERADMIN';
 export const canEditEvent = staff => ['SUPERADMIN', 'EVENT_COORDINATOR'].includes(staff.role);
-export const canCheckIn = staff => ['SUPERADMIN', 'EVENT_COORDINATOR', 'DESK_VOLUNTEER'].includes(staff.role);
-export const canAllot = staff => ['SUPERADMIN', 'DESK_VOLUNTEER'].includes(staff.role);
+export const canCheckIn = staff => ['SUPERADMIN', 'EVENT_COORDINATOR', 'VOLUNTEER'].includes(staff.role);
+export const canAllot = isSuper;
 export const boolOptions = [['', 'All'], ['true', 'Yes'], ['false', 'No']];
 export const show = v => v == null || v === '' ? '—' : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : String(v);
 export const date = v => v ? new Date(v).toLocaleString('en-IN') : '—';
@@ -286,10 +287,3 @@ export function paginated(root, fields, loader, render, { limit = 50, initial = 
     root.append(f, el('div', { class: 'toolbar' }, prev, next, button('Refresh', load), status), content);
     return load();
 }
-
-export const dateInput = v => {
-    if (!v)
-        return '';
-    const d = new Date(v);
-    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-};

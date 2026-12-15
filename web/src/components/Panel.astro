@@ -1,0 +1,16 @@
+---
+import './Panel.css';
+
+// A titled box on the account / team pages. Scripts fill #<id>-body.
+const { id, title, hidden = false } = Astro.props;
+---
+
+<section class="panel" id={id} hidden={hidden}>
+    <header class="panel-head">
+        <h2>{title}</h2>
+        <slot name="chip" />
+    </header>
+    <div class="panel-body" id={`${id}-body`}>
+        <slot />
+    </div>
+</section>

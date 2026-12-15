@@ -1,0 +1,12 @@
+.hero {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100svh;
+    min-height: 520px;
+    overflow: hidden;
+    background: linear-gradient(var(--sky-top), var(--sky-mid) 60%, var(--water-far));   /* if WebGL is unavailable */
+}
+
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#title-fx { pointer-events: none; }

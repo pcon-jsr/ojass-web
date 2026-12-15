@@ -1,0 +1,19 @@
+---
+import './SponsorTiers.css';
+
+// The sponsors page. scripts/sponsors-page.js fetches /api/sponsors and fills one block per tier.
+// Tier names match the backend's SponsorTier enum.
+---
+
+<section class="tiers">
+    <header class="tiers-head">
+        <h1>Our sponsors</h1>
+    </header>
+
+    <p class="muted tiers-status" id="tiers-status" role="status">Loading sponsors…</p>
+    <div class="tiers-list" id="tiers-list"></div>
+</section>
+
+<script>
+    import '../scripts/sponsors-page.js';
+</script>

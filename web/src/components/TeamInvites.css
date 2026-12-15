@@ -1,0 +1,7 @@
+/* rows are shared by the team pages */
+.rows { display: grid; gap: 10px; padding: 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 12px; border: 2px solid var(--ink); }
+.row > :first-child { margin-right: auto; }
+.row.column { display: grid; justify-items: start; }
+.row.column > :first-child { margin-right: 0; }
+.row .action { display: grid; gap: 6px; }

@@ -73,9 +73,9 @@ class MeOut(BaseModel):
     college: str
     is_nitjsr: bool
     ojass_id: str | None
+    avatar_url: str | None = None  # profile picture (step 1 of activation)
     paid: bool
     fee_paise: int  # what this candidate has to pay
-    points: int = 0  # total points from published results
 
 
 class LoginOut(BaseModel):

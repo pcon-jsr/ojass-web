@@ -1,0 +1,16 @@
+---
+import Field from './Field.astro';
+
+// Opened from the emailed link (?token=...)
+---
+
+<form id="reset-form" class="auth-form">
+    <Field label="New password" name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" hint="At least 8 characters" />
+    <Field label="Confirm new password" name="confirm" type="password" required minlength="8" maxlength="128" autocomplete="new-password" />
+    <p class="form-status" role="status" hidden></p>
+    <button class="btn" type="submit">Set new password</button>
+</form>
+
+<script>
+    import '../scripts/auth/reset.js';
+</script>

@@ -1,0 +1,14 @@
+---
+import './Hero.css';
+---
+
+<section class="hero" id="hero">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <canvas id="title-fx" role="img" aria-label="Eternal Epoch, OJASS 2k27"></canvas>
+    <h1 class="sr">Eternal Epoch</h1>
+</section>
+
+<script>
+    import { startHero } from '../scripts/hero/index.js';
+    startHero(document.getElementById('hero'));
+</script>

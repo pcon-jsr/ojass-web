@@ -1,0 +1,4 @@
+.reg-list { display: grid; gap: 12px; }
+.reg { display: grid; gap: 8px; justify-items: start; padding: 14px; border: 2px solid var(--ink); }
+.reg-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.reg-name { font: 400 22px/1.2 var(--font-display); }

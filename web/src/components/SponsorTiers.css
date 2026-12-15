@@ -1,0 +1,41 @@
+/* Plain logos grouped by tier. Each logo sits in a fixed box and is scaled to fit it (object-fit: contain),
+   so wide and tall logos keep their own aspect ratio and are never stretched or cropped. */
+.tiers { max-width: var(--max-width); margin: 0 auto; padding: 18vh 20px 80px; }
+
+.tiers-head { display: grid; gap: 10px; justify-items: center; margin-bottom: 56px; text-align: center; }
+.tiers-head > * { margin: 0; }
+.tiers-status { text-align: center; }
+
+.tiers-list { display: grid; gap: 64px; }
+
+/* box size per tier: bigger tier, bigger logo */
+.tier { --w: 160px; --h: 70px; }
+.tier[data-tier='TITLE']    { --w: 380px; --h: 170px; }
+.tier[data-tier='PLATINUM'] { --w: 280px; --h: 124px; }
+.tier[data-tier='GOLD']     { --w: 220px; --h: 98px; }
+.tier[data-tier='SILVER']   { --w: 180px; --h: 80px; }
+.tier[data-tier='PARTNER']  { --w: 150px; --h: 66px; }
+
+.tier h2 { margin-bottom: 28px; font-size: clamp(22px, 3vw, 30px); text-align: center; }
+
+.tier-logos { display: flex; flex-wrap: wrap; justify-content: center; gap: 36px 56px; }
+
+.sponsor-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(var(--w), 100%);
+    height: var(--h);
+    color: var(--ink);
+    text-decoration: none;
+}
+.sponsor-logo img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+/* a sponsor without a logo file falls back to its name */
+.sponsor-logo span { font: 400 clamp(18px, 2vw, 24px)/1.15 var(--font-display); text-align: center; overflow-wrap: anywhere; }

@@ -1,0 +1,7 @@
+.team { display: grid; gap: 20px; max-width: 820px; margin: 0 auto; padding: 16vh 20px 64px; }
+.team-block { display: grid; gap: 12px; padding: 18px; background: var(--surface); border: 2px solid var(--ink); }
+.team-block h2 { font-size: 26px; }
+
+.inline-form { display: flex; flex-wrap: wrap; align-items: start; gap: 10px; }
+.inline-form input { flex: 1 1 200px; min-height: 44px; padding: 8px 12px; font: inherit; border: 2px solid var(--ink); border-radius: 0; }
+.inline-form .form-status { flex-basis: 100%; }

@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.models import ActorType, Gender, PaymentStatus, RegistrationStatus, StaffRole
 from app.models import EventStatus

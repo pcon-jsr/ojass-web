@@ -2,7 +2,7 @@
 
     docker compose exec api python -m app.create_staff --username admin --role SUPERADMIN
 
-Roles: SUPERADMIN, EVENT_COORDINATOR, DESK_VOLUNTEER, VIEWER. The password is asked interactively (any length).
+Roles: SUPERADMIN, EVENT_COORDINATOR, VOLUNTEER, VIEWER. The password is asked interactively (any length).
 """
 import argparse
 import asyncio

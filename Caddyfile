@@ -1,6 +1,6 @@
 # DOMAIN and HSTS_VALUE are set in the compose files.
 
-# shared by both sites
+# shared by both sites (public website and admin panel)
 (common) {
 	encode zstd gzip
 
@@ -33,9 +33,12 @@
 	import common
 	header Referrer-Policy strict-origin-when-cross-origin
 
-	# the public website goes here once it exists
+	# public website. /events/<slug> is one page that reads the slug from the URL
 	handle {
-		respond 404
+		root * /srv/web
+		@event path_regexp ^/events/[^/]+/?$
+		rewrite @event /event/index.html
+		file_server
 	}
 }
 

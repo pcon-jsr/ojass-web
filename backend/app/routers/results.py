@@ -1,34 +1,22 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, select
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
 from app.models import (
-    Candidate, Event, EventPrize, EventStatus, PointsLedger, Registration, RegistrationMember,
-    RegistrationStatus, Team,
+    Candidate, Event, Registration, RegistrationMember, RegistrationStatus, Team,
 )
-from app.schemas.results import LeaderboardRow, PublicResultRow
+from app.utils.events import is_public
+from app.schemas.results import PublicResultRow
 
 router = APIRouter(tags=["results"])
 
 
-def _ranked(rows: list, points_of) -> list[int]:
-    """Competition ranking: equal points share a rank (1, 2, 2, 4)."""
-    ranks, last, last_rank = [], None, 0
-    for i, row in enumerate(rows, 1):
-        p = points_of(row)
-        last_rank = last_rank if p == last else i
-        last = p
-        ranks.append(last_rank)
-    return ranks
-
-
 @router.get("/events/{slug}/results", response_model=list[PublicResultRow])
 async def event_results(slug: str, db: AsyncSession = Depends(get_session)):
-    event = await db.scalar(select(Event).where(Event.slug == slug, Event.status != EventStatus.DRAFT))
+    event = await db.scalar(select(Event).where(Event.slug == slug, is_public()))
     if event is None or not event.results_published:
         raise HTTPException(status_code=404, detail="Results are not published yet")
-    prizes = {p: pts for p, pts in await db.execute(select(EventPrize.position, EventPrize.points).where(EventPrize.event_id == event.id))}
     regs = (await db.execute(
         select(Registration, Candidate, Team)
         .outerjoin(Candidate, Candidate.id == Registration.candidate_id)
@@ -48,22 +36,6 @@ async def event_results(slug: str, db: AsyncSession = Depends(get_session)):
             names.setdefault(reg_id, []).append(name)
     return [
         PublicResultRow(position=r.position, name=t.name if t else c.name, college=None if t else c.college,
-                        members=names.get(r.id, []), points=prizes.get(r.position, 0))
+                        members=names.get(r.id, []))
         for r, c, t in regs
     ]
-
-
-@router.get("/leaderboard/individual", response_model=list[LeaderboardRow])
-async def individual_leaderboard(limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0),
-                                 db: AsyncSession = Depends(get_session)):
-    total = func.sum(PointsLedger.points)
-    rows = (await db.execute(
-        select(Candidate.username, Candidate.name, Candidate.college, total)
-        .join(PointsLedger, PointsLedger.candidate_id == Candidate.id)
-        .where(Candidate.deleted_at.is_(None), Candidate.is_active.is_(True))
-        .group_by(Candidate.id).having(total > 0)
-        .order_by(total.desc(), Candidate.name, Candidate.id)
-    )).all()
-    ranks = _ranked(rows, lambda r: r[3])
-    page = list(zip(ranks, rows))[offset:offset + limit]
-    return [LeaderboardRow(rank=k, username=u, name=n, college=c, points=int(p)) for k, (u, n, c, p) in page]

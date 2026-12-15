@@ -1,6 +1,5 @@
 """Code that no HTTP route reaches in the other tests: gateway client, email, scripts, setup."""
 import logging
-import runpy
 import smtplib
 import sys
 
@@ -8,7 +7,7 @@ import httpx
 import pytest
 from sqlalchemy import func, select
 
-from app import create_staff, ratelimit, reconcile, security
+from app import bootstrap, create_staff, ratelimit, reconcile, security
 from app.config import Settings, settings
 from app.email import send_email as real_send_email  # bound before the outbox patches module attributes
 from app.models import RateLimitHit, Staff
@@ -152,7 +151,7 @@ async def test_reconcile_script_sends_receipt(client, gateway, outbox, dave, fac
     gateway.pay(o)
     await factory.age_pending_payments()
     monkeypatch.setattr(reconcile, "get_gateway", lambda: gateway)
-    await reconcile.main()
+    await reconcile.main(loop=False)
     assert outbox[-1].to == dave.email
 
 
@@ -171,6 +170,22 @@ async def test_create_staff_cli(monkeypatch):
             await run_cli(monkeypatch, name, *passwords)
 
 
-def test_init_db_script():
-    sys.modules.pop("app.init_db", None)
-    runpy.run_module("app.init_db")
+async def test_bootstrap_creates_tables_and_first_admin_once(monkeypatch):
+    monkeypatch.setattr(settings, "admin_username", " Boss ")
+    monkeypatch.setattr(settings, "admin_password", "secret-pass")
+    await bootstrap.main()
+    assert await scalar(select(Staff.username)) == "boss"
+    assert (await scalar(select(Staff.role))).value == "SUPERADMIN"
+    assert await security.verify_password(await scalar(select(Staff.password_hash)), "secret-pass")
+    monkeypatch.setattr(settings, "admin_username", "other")
+    await bootstrap.main()  # starting again changes nothing
+    assert await scalar(select(func.count()).select_from(Staff)) == 1
+
+
+async def test_bootstrap_without_admin_settings_creates_nobody(monkeypatch, caplog):
+    monkeypatch.setattr(settings, "admin_username", "")
+    monkeypatch.setattr(settings, "admin_password", "")
+    with caplog.at_level(logging.WARNING, logger="bootstrap"):
+        await bootstrap.main()
+    assert await scalar(select(func.count()).select_from(Staff)) == 0
+    assert "ADMIN_USERNAME" in caplog.text

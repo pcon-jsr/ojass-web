@@ -12,4 +12,5 @@ RUN useradd --create-home app && mkdir -p /data/uploads && chown -R app /srv /da
 USER app
 
 EXPOSE 8000
+ENTRYPOINT ["sh", "/srv/docker-entrypoint.sh"]
 CMD ["gunicorn", "app.main:app", "-k", "uvicorn.workers.UvicornWorker", "-w", "2", "-b", "0.0.0.0:8000"]

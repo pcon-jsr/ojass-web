@@ -42,11 +42,11 @@ class PaymentStatus(str, enum.Enum):
     FAILED = "FAILED"
     REFUNDED = "REFUNDED"
 
-class EventCategory(str, enum.Enum):
-    CULTURAL = "CULTURAL"
-    TECHNICAL = "TECHNICAL"
-    GENERAL = "GENERAL"
-    MISCELLANEOUS = "MISCELLANEOUS"
+# Suggested categories. Any other name the superadmin types is accepted too.
+EVENT_CATEGORIES = (
+    "AeroBlitz", "CodeStorm", "Departmental", "Entreprenia", "Genesis", "Hydrobotica",
+    "Pixelverse", "Quizchronicals", "Reverberate", "RoboRealm", "Verve",
+)
 
 class EventStatus(str, enum.Enum):
     DRAFT = "DRAFT"
@@ -76,7 +76,7 @@ class MaterialKind(str, enum.Enum):
 class StaffRole(str, enum.Enum):
     SUPERADMIN = "SUPERADMIN"
     EVENT_COORDINATOR = "EVENT_COORDINATOR"
-    DESK_VOLUNTEER = "DESK_VOLUNTEER"
+    VOLUNTEER = "VOLUNTEER"
     VIEWER = "VIEWER"
 
 class ActorType(str, enum.Enum):
@@ -114,6 +114,7 @@ class Candidate(Base):
     year_of_study: Mapped[int | None] = mapped_column(SmallInteger)
     city: Mapped[str | None] = mapped_column(String(60))
     ojass_id: Mapped[str | None] = mapped_column(String(16), unique=True)
+    avatar_file: Mapped[str | None] = mapped_column(String(80))  # file name inside uploads/avatars
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"))
     created_at: Mapped[datetime] = _created()
     updated_at: Mapped[datetime] = _updated()
@@ -144,7 +145,6 @@ class Payment(Base):
 class Event(Base):
     __tablename__ = "event"
     __table_args__ = (
-        CheckConstraint("end_at > start_at", name="ck_event_dates"),
         CheckConstraint(
             "NOT is_team_event OR (team_size_min IS NOT NULL AND team_size_max IS NOT NULL "
             "AND team_size_min <= team_size_max)",
@@ -155,12 +155,12 @@ class Event(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     slug: Mapped[str] = mapped_column(String(80), unique=True)
     name: Mapped[str] = mapped_column(String(120))
-    category: Mapped[EventCategory] = mapped_column(_enum(EventCategory))
+    category: Mapped[str] = mapped_column(String(60))
     description: Mapped[str] = mapped_column(Text, default="", server_default="")
-    venue: Mapped[str] = mapped_column(String(120))
-    start_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    end_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    registration_deadline: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    venue: Mapped[str] = mapped_column(String(120), default="", server_default="")
+    coordinator_name: Mapped[str | None] = mapped_column(String(120))  # shown on the event page; the coordinator fills it in
+    prize_pool: Mapped[int | None] = mapped_column(Integer)  # whole rupees
+    banner_file: Mapped[str | None] = mapped_column(String(80))  # file name inside uploads/<event id>
     rulebook_url: Mapped[str | None] = mapped_column(Text)
     is_team_event: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
     team_size_min: Mapped[int | None] = mapped_column(SmallInteger)
@@ -172,14 +172,6 @@ class Event(Base):
     updated_at: Mapped[datetime] = _updated()
 
 
-class EventPrize(Base):
-    __tablename__ = "event_prize"
-
-    event_id: Mapped[int] = mapped_column(ForeignKey("event.id", ondelete="CASCADE"), primary_key=True)
-    position: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
-    points: Mapped[int] = mapped_column(Integer)
-
-
 class Staff(Base):
     __tablename__ = "staff"
 
@@ -187,7 +179,6 @@ class Staff(Base):
     username: Mapped[str] = mapped_column(String(30), unique=True)
     password_hash: Mapped[str] = mapped_column(Text)
     role: Mapped[StaffRole] = mapped_column(_enum(StaffRole))
-    totp_secret: Mapped[str | None] = mapped_column(String(64))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"))
     created_at: Mapped[datetime] = _created()
     updated_at: Mapped[datetime] = _updated()
@@ -246,17 +237,6 @@ class Registration(Base):
         _enum(RegistrationStatus), default=RegistrationStatus.ACTIVE
     )
     registered_at: Mapped[datetime] = _created()
-
-
-class PointsLedger(Base):
-    __tablename__ = "points_ledger"
-
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    candidate_id: Mapped[int] = mapped_column(ForeignKey("candidate.id"), index=True)
-    event_id: Mapped[int] = mapped_column(ForeignKey("event.id"))
-    points: Mapped[int] = mapped_column(Integer)
-    reason: Mapped[str] = mapped_column(String(100))
-    created_at: Mapped[datetime] = _created()
 
 
 class AuditLog(Base):

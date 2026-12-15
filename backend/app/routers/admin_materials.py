@@ -2,7 +2,7 @@ import secrets
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
@@ -10,11 +10,12 @@ from app.audit import audit
 from app.config import settings
 from app.db import get_session
 from app.deps import current_staff
-from app.utils.events import material_url
+from app.utils.events import admin_detail, material_url
 from app.models import ActorType, EventMaterial, MaterialKind, Staff
-from app.routers.admin_events import _load
+from app.routers.admin_events import _coordinator_ids, _load
 from app.routers.auth import client_ip
-from app.schemas.events import MaterialOut
+from app.schemas.events import AdminEventOut, MaterialOut
+from app.utils.images import MAX_IMAGE_MB, check_image_size
 
 router = APIRouter(prefix="/admin/events", tags=["admin-materials"])
 
@@ -29,6 +30,8 @@ ALLOWED = {
     ".txt": ("text/plain", None),
 }
 MAX_PER_EVENT = 20
+BANNER_TYPES = (".png", ".jpg", ".jpeg", ".webp")
+IMAGE_EXTS = (".png", ".jpg", ".jpeg")
 
 
 def _path(m: EventMaterial) -> Path:
@@ -68,6 +71,8 @@ async def upload_material(
     content_type, magic = ALLOWED[ext]
     if magic and not data.startswith(magic):
         raise HTTPException(status_code=415, detail="The file content does not match its type")
+    if ext in IMAGE_EXTS:
+        check_image_size(data)
     if ext == ".txt":
         try:
             data.decode("utf-8")
@@ -124,3 +129,39 @@ async def delete_material(
     await db.commit()
     path.unlink(missing_ok=True)
     return Response(status_code=204)
+
+
+@router.put("/{event_id}/banner", response_model=AdminEventOut)
+async def upload_banner(
+    event_id: int, request: Request, file: UploadFile = File(...),
+    staff: Staff = Depends(current_staff), db: AsyncSession = Depends(get_session),
+):
+    """Set or replace the event's banner image. There is no delete: every public event has one."""
+    event = await _load(db, staff, event_id, write=True, lock=True)
+    ext = Path(file.filename or "").suffix.lower()
+    if ext not in BANNER_TYPES:
+        raise HTTPException(status_code=415, detail="The banner must be a png, jpg or webp image")
+    data = await file.read(MAX_IMAGE_MB * 1024 * 1024 + 1)
+    check_image_size(data)
+    if ext == ".webp":
+        ok = data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+    else:
+        ok = data.startswith(ALLOWED[ext][1])
+    if not ok:
+        raise HTTPException(status_code=415, detail="The file content does not match its type")
+
+    folder = Path(settings.upload_dir) / str(event.id)
+    old, new = event.banner_file, f"{secrets.token_hex(16)}{ext}"
+    await run_in_threadpool(_write, folder / new, data)
+    try:
+        event.banner_file = new
+        audit(db, action="event.banner_set", entity="event", entity_id=event.id, actor_type=ActorType.STAFF,
+              actor_id=staff.id, before={"banner_file": old}, after={"banner_file": new}, ip=client_ip(request))
+        await db.commit()
+    except Exception:
+        await db.rollback()
+        (folder / new).unlink(missing_ok=True)
+        raise
+    if old:
+        (folder / old).unlink(missing_ok=True)
+    return await admin_detail(db, event, await _coordinator_ids(db, event.id))
