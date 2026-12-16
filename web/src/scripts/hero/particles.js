@@ -10,7 +10,10 @@ const LINES = [
     { text: 'Eternal Epoch', size: 1, cy: 0.48, align: 'center' },
     { text: 'OJASS 2k27', size: 0.26, cy: 0.585, align: 'right' }, // right edge of the title
 ];
-const TITLE_WIDTH = 0.66; // title width as a fraction of the hero
+const TITLE_WIDTH = 0.66; // title width as a fraction of the hero (wide screens)
+const NARROW_WIDTH = 0.86; // widest line as a fraction of the hero (phones / portrait), title is stacked on 2 lines
+const NARROW_SUB = 0.42; // "OJASS 2k27" size relative to the title on narrow screens (bigger so it stays readable)
+const NARROW_MAX_H = 0.18; // stacked font size never exceeds this fraction of the hero height
 const SAMPLE_STEP = 2; // px between particles (device px = step * dpr)
 const PUSH_RADIUS = 0.75; // x font size
 const SPRING = 0.012,
@@ -44,15 +47,21 @@ class TitleParticles {
         fonts.then(this.build);
         addEventListener('resize', () => {
             clearTimeout(this._t);
-            this._t = setTimeout(this.build, 200);
+            this._t = setTimeout(() => {
+                const w = this.hero.clientWidth,
+                    h = this.hero.clientHeight;
+                if (w === this._w && Math.abs(h - this._h) < 80) return; // URL bar moved, nothing to redo
+                this.build();
+            }, 200);
         });
     }
 
     /** Draw the text offscreen and turn every opaque sample into a particle. */
     build() {
         const dpr = (this.dpr = Math.min(devicePixelRatio || 1, 2));
-        const W = (this.canvas.width = this.hero.clientWidth * dpr);
-        const H = (this.canvas.height = this.hero.clientHeight * dpr);
+        // whole pixels only: at 110% zoom dpr is 1.1, and a fractional W would break the pixel index below
+        const W = (this.canvas.width = Math.round(this.hero.clientWidth * dpr));
+        const H = (this.canvas.height = Math.round(this.hero.clientHeight * dpr));
 
         const off = document.createElement('canvas');
         off.width = W;
@@ -60,21 +69,47 @@ class TitleParticles {
         const g = off.getContext('2d');
         g.textBaseline = 'middle';
 
-        // Fit the main line to TITLE_WIDTH of the hero (never taller than 20% of it)
-        g.font = `100px ${FONT}`;
-        const tw = g.measureText(LINES[0].text).width;
-        const size = (this.fontSize = Math.min((100 * W * TITLE_WIDTH) / tw, H * 0.2));
-        const right = W / 2 + (tw * size) / 100 / 2;
-
-        for (const l of LINES) {
-            g.font = `${size * l.size}px ${FONT}`;
-            g.textAlign = l.align;
-            const x = l.align === 'right' ? right : W / 2;
-            g.fillText(l.text, x, H * l.cy);
-            g.lineWidth = size * l.size * 0.014;
+        this._w = this.hero.clientWidth;
+        this._h = this.hero.clientHeight;
+        const narrow = W / H < 0.95 || this._w < 560; // phones and portrait tablets
+        const fit = (text, frac) => {
+            g.font = `100px ${FONT}`;
+            return (100 * W * frac) / g.measureText(text).width;
+        };
+        const width = (text, px) => {
+            g.font = `${px}px ${FONT}`;
+            return g.measureText(text).width;
+        };
+        const draw = (text, px, x, y, align, stroke = 0.014) => {
+            g.font = `${px}px ${FONT}`;
+            g.textAlign = align;
+            g.fillText(text, x, y);
+            g.lineWidth = px * stroke;
             g.lineJoin = 'round';
-            g.strokeText(l.text, x, H * l.cy); // thickens hairlines so they survive sampling
+            g.strokeText(text, x, y); // thickens hairlines so they survive sampling
+        };
+
+        let size;
+        if (narrow) {
+            // "Eternal" over "Epoch", centred as a group; both lines share one font size
+            const widest = ['Eternal', 'Epoch'].reduce((a, b) => (a.length >= b.length ? a : b));
+            size = Math.min(fit(widest, NARROW_WIDTH), H * NARROW_MAX_H);
+            const sub = size * NARROW_SUB,
+                gap = size * 0.95,
+                drop = size * 0.78, // line 2 -> subtitle
+                y1 = H * 0.48 - (gap + drop) / 2;
+            const w1 = Math.max(width('Eternal', size), width('Epoch', size));
+            draw('Eternal', size, W / 2, y1, 'center');
+            draw('Epoch', size, W / 2, y1 + gap, 'center');
+            draw(LINES[1].text, sub, W / 2 + w1 / 2, y1 + gap + drop, 'right', 0.04); // thicker outline for the small text
+        } else {
+            // Fit the main line to TITLE_WIDTH of the hero (never taller than 20% of it)
+            size = Math.min(fit(LINES[0].text, TITLE_WIDTH), H * 0.2);
+            const right = W / 2 + width(LINES[0].text, size) / 2;
+            for (const l of LINES)
+                draw(l.text, size * l.size, l.align === 'right' ? right : W / 2, H * l.cy, l.align);
         }
+        this.fontSize = size;
 
         const step = (this.step_ = Math.max(2, Math.round(SAMPLE_STEP * dpr)));
         const data = g.getImageData(0, 0, W, H).data;
