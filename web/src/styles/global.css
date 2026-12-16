@@ -40,6 +40,12 @@
     --accent-ink: #FFFFFF;
     --nav-text: #FBF579;
 
+    --footer-bg: #1A0A24;     /* near-black purple */
+    --footer-glow: #D9653B;   /* warm orange-brown glow */
+    --mark-0: #C797FDFF;       /* wordmark: light purple */
+    --mark-1: #CFAEFF;
+    --mark-2: #E4CFFF;      /* fully pushed away */
+
     /* event status badges */
     --ok: #1f7a46;
     --warn: #8a5a00;

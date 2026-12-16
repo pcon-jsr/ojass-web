@@ -8,7 +8,6 @@ import './Navbar.css';
     <ul class="nav-links" id="nav-links">
         <li><a href="/" data-match="/">Home</a></li>
         <li><a href="/events" data-match="/events /event">Events</a></li>
-        <li><a href="/teams" data-match="/teams /team">Teams</a></li>
         <li><a href="/sponsors" data-match="/sponsors">Sponsors</a></li>
     </ul>
 
@@ -22,18 +21,17 @@ import './Navbar.css';
         <!-- logged in -->
         <div class="nav-user" id="user-menu" hidden>
             <button type="button" class="user-chip" id="user-chip" aria-haspopup="menu" aria-expanded="false" aria-controls="user-pop">
-                <span class="uname" id="user-name"></span>
+                <span class="uname" id="user-name">Me</span>
                 <svg class="chev" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
             </button>
             <div class="user-pop" id="user-pop" role="menu" aria-label="Account menu">
                 <div class="pop-head">
-                    <small>Signed in as</small>
                     <strong id="pop-name"></strong>
                     <span id="pop-handle"></span>
                 </div>
-                <a href="/account" role="menuitem">My account <i aria-hidden="true">&rarr;</i></a>
-                <a href="/teams" role="menuitem">My teams <i aria-hidden="true">&rarr;</i></a>
-                <button type="button" class="pop-out" id="logout-link" role="menuitem">Log out <i aria-hidden="true">&rarr;</i></button>
+                <a href="/account" role="menuitem">My account</a>
+                <a href="/teams" role="menuitem">My teams</a>
+                <button type="button" class="pop-out" id="logout-link" role="menuitem">Log out</button>
             </div>
         </div>
 
@@ -101,7 +99,7 @@ import './Navbar.css';
             if (!s || new Date(s.expires_at) <= new Date()) return;
             document.getElementById('guest-actions').hidden = true;
             document.getElementById('user-menu').hidden = false;
-            document.getElementById('user-name').textContent = '@' + s.username;
+            chip.setAttribute('aria-label', 'Account menu, signed in as @' + s.username);
             document.getElementById('pop-name').textContent = s.name || s.username;
             document.getElementById('pop-handle').textContent = '@' + s.username;
             document.getElementById('logout-link').addEventListener('click', function () {
