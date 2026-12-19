@@ -1,10 +1,3 @@
-/* ==========================================================================
-   footer.js: the "Eternal Epoch" particle wordmark + the mobile accordion.
-   The wordmark is drawn once offscreen, sampled into particles, and each
-   particle springs back home; the cursor scatters them (like the hero title).
-   It only animates while the footer is on screen and stops when everything has
-   settled. Colours come from --mark-0..2 in global.css.
-   ========================================================================== */
 const TEXT = 'Eternal Epoch';
 const FONT = 'Ngetic, Georgia, serif';
 const WIDTH = 0.97; // wordmark width as a fraction of its box

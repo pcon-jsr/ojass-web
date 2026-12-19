@@ -203,7 +203,7 @@ export async function registrations(root, staff, e, { checkinOnly = false } = {}
             field('ojass_id', 'OJASS ID (type or use keyboard scanner)', {
                 required: true,
                 minlength: 3,
-                maxlength: 16
+                maxlength: 200
             })
         ], 'Check in', async (d, f) => {
             await check(d);

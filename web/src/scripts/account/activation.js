@@ -101,7 +101,10 @@ function ticketButton(me, out) {
         show(out, '');
         try {
             const canvas = document.createElement('canvas');
-            await drawTicket(canvas, { name: me.name, ojassId: me.ojass_id, avatarUrl: me.avatar_url });
+            await drawTicket(canvas, {
+                name: me.name, college: me.college, ojassId: me.ojass_id,
+                avatarUrl: me.avatar_url, ticketCode: me.ticket_code,
+            });
             await downloadTicket(canvas, me.ojass_id);
         }
         catch (err) { show(out, err.message || 'Could not create your ticket.', 'bad'); }
