@@ -17,14 +17,19 @@
     --primary: #174b85;
     --primary-hover: #123b69;
     --primary-soft: #eaf1f9;
-    --ring: rgba(23, 75, 133, .22);
+    --ring: rgba(23, 75, 133, 0.22);
 
     /* status colours: used for badges and notices */
-    --ok: #1f7a46;      --ok-soft: #e6f4ec;
-    --warn: #8a5a00;    --warn-soft: #fff3d6;
-    --bad: #b42318;     --bad-soft: #fdecea;
-    --info: #174b85;    --info-soft: #eaf1f9;
-    --neutral: #475467; --neutral-soft: #eef0f4;
+    --ok: #1f7a46;
+    --ok-soft: #e6f4ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff3d6;
+    --bad: #b42318;
+    --bad-soft: #fdecea;
+    --info: #174b85;
+    --info-soft: #eaf1f9;
+    --neutral: #475467;
+    --neutral-soft: #eef0f4;
 
     --radius: 0;
     --radius-sm: 0;
@@ -32,8 +37,13 @@
     --shadow-lg: none;
 }
 
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
 
 body {
     margin: 0;
@@ -43,19 +53,64 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, p { margin: 0; }
+h1,
+h2,
+h3,
+p {
+    margin: 0;
+}
 
 /* never wrap text */
-button, label, h1, h2, h3, legend, dt, .form-field, .cards > div { white-space: nowrap; }
-h1 { font-size: 24px; line-height: 1.25; font-weight: 650; letter-spacing: -.01em; }
-h2 { font-size: 16px; line-height: 1.3; font-weight: 650; }
-h3 { font-size: 15px; font-weight: 600; }
+button,
+label,
+h1,
+h2,
+h3,
+legend,
+dt,
+.form-field,
+.cards > div {
+    white-space: nowrap;
+}
 
-a { color: var(--primary); text-underline-offset: 2px; }
-a:hover { color: var(--primary-hover); }
-.muted { color: var(--muted); }
+h1 {
+    font-size: 24px;
+    line-height: 1.25;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
 
-button, input, select, textarea { font: inherit; color: inherit; }
+h2 {
+    font-size: 16px;
+    line-height: 1.3;
+    font-weight: 650;
+}
+
+h3 {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+a {
+    color: var(--primary);
+    text-underline-offset: 2px;
+}
+
+a:hover {
+    color: var(--primary-hover);
+}
+
+.muted {
+    color: var(--muted);
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
 
 /* ---------- buttons ---------- */
 button {
@@ -67,20 +122,49 @@ button {
     background: var(--surface);
     box-shadow: var(--shadow);
     cursor: pointer;
-    transition: background-color .12s, border-color .12s, box-shadow .12s;
+    transition: background-color 0.12s, border-color 0.12s, box-shadow 0.12s;
 }
 
-button:hover:not(:disabled) { background: var(--bg); border-color: #b9c2cf; }
-button:active:not(:disabled) { background: #eceff3; }
-button:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+button:hover:not(:disabled) {
+    background: var(--bg);
+    border-color: #b9c2cf;
+}
 
-button.primary { color: #fff; background: var(--primary); border-color: var(--primary); }
-button.primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+button:active:not(:disabled) {
+    background: #eceff3;
+}
 
-button.danger { color: var(--bad); border-color: #f0b8b2; }
-button.danger:hover:not(:disabled) { background: var(--bad-soft); border-color: #e59a92; }
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
 
-button[aria-busy='true'] { opacity: .6; cursor: progress; }
+button.primary {
+    color: #fff;
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+button.primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+}
+
+button.danger {
+    color: var(--bad);
+    border-color: #f0b8b2;
+}
+
+button.danger:hover:not(:disabled) {
+    background: var(--bad-soft);
+    border-color: #e59a92;
+}
+
+button[aria-busy='true'] {
+    opacity: 0.6;
+    cursor: progress;
+}
 
 :focus-visible {
     outline: 2px solid var(--primary);
@@ -88,5 +172,126 @@ button[aria-busy='true'] { opacity: .6; cursor: progress; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
+    * {
+        transition: none !important;
+    }
+}
+
+/* ---------- toasts (scripts/toast.js) ---------- */
+#toasts {
+    position: fixed;
+    z-index: 2000; /* above the camera scanner */
+    top: 16px;
+    right: 16px;
+    display: grid;
+    gap: 10px;
+    width: min(420px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+.toast {
+    --tone: var(--info);
+    --tone-soft: var(--info-soft);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 14px 14px 16px;
+    color: var(--text);
+    background: var(--tone-soft);
+    border: 2px solid var(--tone);
+    border-radius: var(--radius);
+    pointer-events: auto;
+    animation: toast-in 0.2s ease-out;
+}
+
+.toast.leaving {
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 0.18s, transform 0.18s;
+}
+
+.toast-success {
+    --tone: var(--ok);
+    --tone-soft: var(--ok-soft);
+}
+
+.toast-info {
+    --tone: var(--info);
+    --tone-soft: var(--info-soft);
+}
+
+.toast-warning {
+    --tone: #d99a00;
+    --tone-soft: var(--warn-soft);
+}
+
+.toast-error {
+    --tone: var(--bad);
+    --tone-soft: var(--bad-soft);
+}
+
+.toast-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    background: var(--tone);
+    border-radius: 50%;
+}
+
+.toast-text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+}
+
+.toast-text strong {
+    font-size: 16px;
+    line-height: 1.3;
+}
+
+.toast-text span {
+    color: var(--text-soft);
+    overflow-wrap: anywhere;
+}
+
+button.toast-close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+}
+
+button.toast-close:hover:not(:disabled) {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.6);
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+}
+
+@media (max-width: 600px) {
+    #toasts {
+        top: 8px;
+        right: 16px;
+        left: 16px;
+        width: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast {
+        animation: none;
+    }
 }

@@ -27,6 +27,8 @@ import {
     external,
     paginated,
 } from '../ui.js';
+import { openScanner } from '../scanner.js';
+import { toast } from '../toast.js';
 
 const base = '/admin/events';
 
@@ -188,15 +190,37 @@ export async function registrations(root, staff, e, { checkinOnly = false } = {}
             }, { danger: true }) : null) : '—'
         ])));
     }
+    // Checks a person (or a registration) in and tells the volunteer what happened with a toast.
+    // Returns a short line of text for the camera scanner; problems are shown as toasts, not thrown.
     async function check(body) {
-        const res = await api(`${path}/check-in`, { method: 'POST', body });
+        let res;
+        try {
+            res = await api(`${path}/check-in`, { method: 'POST', body });
+        }
+        catch (err) {
+            const msg = err.message || '';
+            if (msg.startsWith('No active registration')) {
+                toast({ type: 'error', title: 'Not registered', message: `This participant is not registered for ${e.name}.` });
+                return 'Not registered for this event';
+            }
+            if (msg.startsWith('No candidate')) {
+                toast({ type: 'error', title: 'Invalid ticket', message: 'No participant has that OJASS ID.' });
+                return 'Invalid ticket';
+            }
+            toast({ type: 'error', title: 'Check-in failed', message: msg || 'Please try again.' });
+            return 'Check-in failed';
+        }
         last.replaceChildren(details({
             registration_id: res.registration_id,
             checked_in: res.checked_in,
             already_checked_in: res.already_checked_in
         }), roster({ candidate: res.scanned, team: res.team }, show));
+        const who = res.scanned ? `${res.scanned.name}${res.scanned.ojass_id ? ` · ${res.scanned.ojass_id}` : ''}` : (res.team?.name || `Registration #${res.registration_id}`);
+        toast(res.already_checked_in
+            ? { type: 'warning', title: 'Already checked in', message: who }
+            : { type: 'success', title: 'Checked in successfully', message: who });
         await load();
-        notice(res.already_checked_in ? 'Already checked in.' : 'Checked in successfully.');
+        return res.already_checked_in ? `Already checked in: ${who}` : `Checked in: ${who}`;
     }
     if (writable)
         root.append(section('Check in', form([
@@ -209,7 +233,14 @@ export async function registrations(root, staff, e, { checkinOnly = false } = {}
             await check(d);
             f.reset();
             f.elements.ojass_id.focus();
-        }), last));
+        }), actions(button('Scan with camera', async () => {
+            // phones: scan one ticket after another; each scan checks that person in
+            try {
+                await openScanner(code => check({ ojass_id: code }));
+                await load();
+            }
+            catch (err) { notice(err.message, true); }
+        }, { primary: true })), last));
     root.append(wide(section('Registrations', form([field('status', 'Status', { options: [['', 'All'], ...regStatuses] })], 'Filter', async (d) => {
         status = d.status;
         await load();
