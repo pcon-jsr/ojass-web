@@ -4,26 +4,36 @@ import { get } from '../api.js';
 import { $, el } from '../format.js';
 
 export async function renderAccommodation(me) {
-    const card = $('accommodation');
     if (me.is_nitjsr || !me.paid) return;      // the API refuses these two cases anyway
+
     let acc;
     try { acc = await get('/me/accommodation'); }
     catch { return; }
-    card.hidden = false;
+    $('tab-accommodation').hidden = false;      // the tabs decide when the card shows
+    $('accommodation-chip').textContent = acc.allotted ? `Hostel ${acc.hostel}` : '';
 
-    const info = acc.allotted
-        ? el('p', '', `Hostel ${acc.hostel}, room ${acc.room_number}`)
-        : el('p', 'muted', 'No room allotted yet. Show this code at the accommodation desk.');
-    const canvas = el('canvas', 'qr');
+    const info = el('div', 'acc-info');
+    info.append(
+        el('strong', '', acc.allotted ? `Hostel ${acc.hostel}, Room ${acc.room_number}` : 'No room allotted yet'),
+        el('p', '', acc.allotted
+            ? 'Present this QR code and a valid college ID card at the accommodation desk during check-in.'
+            : 'Show this code at the accommodation desk.'));
+
+    const qr = el('div', 'acc-qr');
+    const canvas = el('canvas');
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', 'Your accommodation QR code');
-    $('accommodation-body').replaceChildren(info, canvas);
+    qr.append(canvas);
+
+    const row = el('div', 'acc');
+    row.append(info, qr);
+    $('accommodation-body').replaceChildren(row);
 
     try {
         const { default: QRCode } = await import('qrcode');   // loaded only when needed
-        await QRCode.toCanvas(canvas, acc.qr_payload, { width: 220, margin: 1 });
+        await QRCode.toCanvas(canvas, acc.qr_payload, { width: 280, margin: 1 });   // drawn big, shown at 140px: sharp on phones
     }
     catch {
-        canvas.replaceWith(el('p', 'muted', `Pass code: ${acc.qr_payload}`));   // still usable if the QR cannot be drawn
+        qr.replaceWith(el('p', 'ed-note', `Pass code: ${acc.qr_payload}`));   // still usable if the QR cannot be drawn
     }
 }

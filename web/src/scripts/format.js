@@ -46,3 +46,16 @@ export function button(text, className, onClick) {
 }
 
 export const $ = id => document.getElementById(id);
+
+// h('div', 'class names', child, child, ...): children are nodes or text (text is never parsed as HTML).
+// Falsy children are skipped, so  cond && node  works inline.
+export function h(tag, className, ...children) {
+    const node = el(tag, className);
+    for (const c of children.flat()) {
+        if (c || c === 0) node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    }
+    return node;
+}
+
+export const initials = name =>
+    name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';

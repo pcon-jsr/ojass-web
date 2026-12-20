@@ -1,9 +1,12 @@
 ---
 import './ProfileCard.css';
-import Panel from './Panel.astro';
 ---
-
-<Panel id="profile" title="Your profile">
-    <span slot="chip" class="chip" id="profile-chip">…</span>
-    <p class="muted">Loading…</p>
-</Panel>
+<section class="ed-card ed-card--tint ed-pad" id="profile" aria-labelledby="profile-title">
+    <div class="ed-card-head">
+        <h2 id="profile-title">Your profile</h2>
+        <span class="ed-tag ed-tag--yellow" id="profile-chip">…</span>
+    </div>
+    <div id="profile-body">
+        <div class="ed-skeleton"></div><div class="ed-skeleton" style="width: 60%"></div><div class="ed-skeleton"></div>
+    </div>
+</section>

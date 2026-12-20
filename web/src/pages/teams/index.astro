@@ -1,18 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
-import TeamInvites from '../../components/TeamInvites.astro';
-import TeamList from '../../components/TeamList.astro';
-import '../../components/Panel.css';
+import TeamsPage from '../../components/TeamsPage.astro';
+import '../../styles/editorial.css';
 ---
-
 <Base title="My teams | OJASS '27">
-    <div class="panels">
-        <h1>My teams</h1>
-        <TeamInvites />
-        <TeamList />
+    <div class="ed">
+        <TeamsPage />
     </div>
 </Base>
-
-<script>
-    import '../../scripts/teams/index.js';
-</script>

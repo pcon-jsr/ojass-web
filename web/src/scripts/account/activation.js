@@ -7,6 +7,7 @@
 import { get, post } from '../api.js';
 import { $, button, el, link, rupees } from '../format.js';
 import { show } from '../form.js';
+import { toast } from '../ui/toast.js';
 import { avatarPicker } from './avatar.js';
 import { downloadTicket, drawTicket } from './ticket.js';
 
@@ -63,30 +64,34 @@ async function pay(me, out, btn, refresh) {
             handler: async response => {
                 show(out, 'Payment received. Confirming it…');
                 try {
-                    if (await confirmPayment(response)) return refresh();
+                    if (await confirmPayment(response)) {
+                        toast.success('Payment confirmed. Your account is active.');
+                        return refresh();
+                    }
                     show(out, 'We have not got the confirmation yet. If money was deducted, your account activates by itself within a few minutes. Refresh this page to check.', 'warn');
                 }
-                catch (err) { show(out, err.message, 'bad'); }
+                catch (err) { show(out, ''); toast.error(err.message); }
             },
         });
         checkout.on('payment.failed', r => {
-            show(out, r.error?.description || 'The payment failed. You can try again.', 'bad');
+            show(out, '');
+            toast.error(r.error?.description || 'The payment failed. You can try again.');
             btn.disabled = false;
         });
         checkout.open();
     }
     catch (err) {
-        show(out, err.message, 'bad');
+        toast.error(err.message);
         btn.disabled = false;
     }
 }
 
 const steps = current => {
-    const ol = el('ol', 'steps');
+    const ol = el('ol', 'act-steps');
     [['1', 'Profile picture'], ['2', 'Payment']].forEach(([n, label], i) => {
         const state = i + 1 < current ? 'done' : i + 1 === current ? 'now' : '';
-        const li = el('li', `step ${state}`.trim());
-        li.append(el('span', 'step-n', state === 'done' ? '✓' : n), el('span', '', label));
+        const li = el('li', `act-step ${state}`.trim());
+        li.append(el('span', 'act-step-n', state === 'done' ? '✓' : n), el('span', '', label));
         ol.append(li);
     });
     return ol;
@@ -95,7 +100,7 @@ const steps = current => {
 // The ticket (QR of the OJASS ID + profile picture + name and ID as text) is only drawn when the button is
 // pressed, then saved as a JPEG. It is not shown on the page.
 function ticketButton(me, out) {
-    return button('Download my ticket', 'btn', async e => {
+    return button('Download my ticket', 'ed-btn ed-btn--block', async e => {
         const btn = e.currentTarget;
         btn.disabled = true;
         show(out, '');
@@ -107,29 +112,33 @@ function ticketButton(me, out) {
             });
             await downloadTicket(canvas, me.ojass_id);
         }
-        catch (err) { show(out, err.message || 'Could not create your ticket.', 'bad'); }
+        catch (err) { toast.error(err.message || 'Could not create your ticket.'); }
         btn.disabled = false;
     });
 }
 
 export async function renderActivation(me, refresh) {
     const body = $('activation-body');
+    const chip = $('activation-chip');
+    chip.hidden = false;
+    chip.textContent = me.paid ? 'Active' : 'Pending';
+    chip.className = `ed-tag ${me.paid ? '' : 'ed-tag--warn'}`.trim();
 
     if (me.paid) {
-        const actions = el('div', 'activation-actions');
-        actions.append(link('Browse events', '/events', 'btn'), link('My teams', '/teams'));
         const out = el('p', 'form-status');
         out.hidden = true;
         // paid before profile pictures existed: the ticket needs one first
-        const ticket = me.avatar_url
-            ? ticketButton(me, out)
-            : el('div', 'ticket-needs-photo', el('p', '', 'Add your profile picture to get your ticket.'), avatarPicker(me, refresh));
-        const idRow = el('div', 'ojass-id-row');
-        idRow.append(el('p', 'ojass-id', me.ojass_id), ...(me.avatar_url ? [ticket] : []));
+        let ticket;
+        if (me.avatar_url) ticket = ticketButton(me, out);
+        else {
+            ticket = el('div', 'act-body');
+            ticket.append(el('p', '', 'Add your profile picture to get your ticket.'), avatarPicker(me, refresh));
+        }
         body.replaceChildren(
-            el('p', '', 'Your account is active. This is your OJASS ID:'), idRow, out,
-            ...(me.avatar_url ? [] : [ticket]),
-            el('p', 'muted', 'Your ticket has the same ID as a QR code. Keep it handy: the desk scans it at check-in.'), actions);
+            el('p', 'act-label', 'Your OJASS ID:'),
+            el('p', 'act-id', me.ojass_id),
+            ticket, out,
+            el('p', 'ed-note', 'Your ticket has the same ID as a QR code. Keep it handy: the desk scans it at check-in.'));
         return;
     }
 
@@ -152,14 +161,14 @@ export async function renderActivation(me, refresh) {
 
     const out = el('p', 'form-status');
     out.hidden = true;
-    const btn = button(`Pay ${rupees(me.fee_paise)} and activate`, 'btn', () => pay(me, out, btn, refresh));
+    const btn = button(`Pay ${rupees(me.fee_paise)} and activate`, 'ed-btn ed-btn--block ed-btn--lg', () => pay(me, out, btn, refresh));
     const change = el('details', 'ticket-change');
     change.append(el('summary', '', 'Change profile picture'), avatarPicker(me, refresh));
 
     body.replaceChildren(
         steps(2),
         el('p', '', `Profile picture saved. Last step: pay the one-time fee of ${rupees(me.fee_paise)}${me.is_nitjsr ? ' (NIT Jamshedpur rate)' : ''} to register for events, create teams and get your OJASS ID and ticket.`),
-        ...(note ? [el('p', 'muted', note)] : []),
+        ...(note ? [el('p', 'ed-note', note)] : []),
         out, btn, change,
     );
 }

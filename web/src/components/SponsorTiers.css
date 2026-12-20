@@ -1,41 +1,94 @@
-/* Plain logos grouped by tier. Each logo sits in a fixed box and is scaled to fit it (object-fit: contain),
-   so wide and tall logos keep their own aspect ratio and are never stretched or cropped. */
-.tiers { max-width: var(--max-width); margin: 0 auto; padding: 18vh 20px 80px; }
+/* Sponsors: a centred header, then one ruled block per tier. Every logo sits in a bordered white box of a fixed
+   size per tier and is scaled to fit it (object-fit: contain), so wide and tall logos are never stretched or cropped. */
+.sp-head { display: grid; justify-items: center; gap: 12px; padding-bottom: 32px; margin-bottom: 48px; text-align: center; border-bottom: 1px solid rgba(59, 23, 61, .25); }
+.sp-head h1 { margin: 0; }
+.sp-head p { max-width: 28rem; margin: 0 0 8px; font-size: 14px; color: rgba(59, 23, 61, .7); }
 
-.tiers-head { display: grid; gap: 10px; justify-items: center; margin-bottom: 56px; text-align: center; }
-.tiers-head > * { margin: 0; }
-.tiers-status { text-align: center; }
+.sp-tiers { display: grid; gap: 56px; }
+.sp-tier h2 {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0 0 28px;
+    font-size: clamp(22px, 3vw, 30px);
+}
+.sp-tier h2::before, .sp-tier h2::after { content: ''; flex: 1; height: 1px; background: rgba(59, 23, 61, .25); }
+.sp-tier[data-tier='SILVER'] h2, .sp-tier[data-tier='PARTNER'] h2 { font-size: clamp(20px, 2.5vw, 24px); }
 
-.tiers-list { display: grid; gap: 64px; }
-
-/* box size per tier: bigger tier, bigger logo */
-.tier { --w: 160px; --h: 70px; }
-.tier[data-tier='TITLE']    { --w: 380px; --h: 170px; }
-.tier[data-tier='PLATINUM'] { --w: 280px; --h: 124px; }
-.tier[data-tier='GOLD']     { --w: 220px; --h: 98px; }
-.tier[data-tier='SILVER']   { --w: 180px; --h: 80px; }
-.tier[data-tier='PARTNER']  { --w: 150px; --h: 66px; }
-
-.tier h2 { margin-bottom: 28px; font-size: clamp(22px, 3vw, 30px); text-align: center; }
-
-.tier-logos { display: flex; flex-wrap: wrap; justify-content: center; gap: 36px 56px; }
-
-.sponsor-logo {
+.sp-row {
+    --gap: 24px;
+    --cols: 1;
+    --h: 10rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;      /* a short last row stays centred */
+    gap: var(--gap);
+}
+.sp-box {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: min(var(--w), 100%);
+    flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+    max-width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
     height: var(--h);
-    color: var(--ink);
+    padding: 20px 24px;
+    color: var(--plum);
+    background: #fff;
+    border: 1px solid rgba(59, 23, 61, .3);
     text-decoration: none;
+    transition: border-color .15s, box-shadow .15s, transform .15s;
 }
-.sponsor-logo img {
-    display: block;
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
-    object-fit: contain;
+a.sp-box:hover, a.sp-box:focus-visible { border-color: var(--plum); box-shadow: 4px 4px 0 var(--plum); transform: translate(-2px, -2px); }
+.sp-box img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+/* a sponsor without a logo file shows its name */
+.sp-box span { font: 700 clamp(18px, 2.4vw, 24px)/1.15 'Playfair Display', Georgia, serif; letter-spacing: -.02em; text-align: center; overflow-wrap: anywhere; }
+
+/* bigger tier, bigger box */
+.sp-tier[data-tier='TITLE'] .sp-row { --h: 12rem; max-width: 36rem; margin: 0 auto; }
+.sp-tier[data-tier='TITLE'] .sp-box { border: 2px solid var(--plum); box-shadow: 5px 5px 0 var(--plum); }
+.sp-tier[data-tier='TITLE'] a.sp-box:hover, .sp-tier[data-tier='TITLE'] a.sp-box:focus-visible { box-shadow: 7px 7px 0 var(--plum); transform: translate(-2px, -2px); }
+.sp-tier[data-tier='PLATINUM'] .sp-row { --h: 11rem; }
+.sp-tier[data-tier='GOLD'] .sp-row { --h: 10rem; }
+.sp-tier[data-tier='SILVER'] .sp-row { --gap: 20px; --cols: 2; --h: 7rem; }
+.sp-tier[data-tier='SILVER'] .sp-box { border-color: rgba(59, 23, 61, .25); padding: 16px; }
+.sp-tier[data-tier='PARTNER'] .sp-row { --gap: 16px; --cols: 2; --h: 5.5rem; }
+.sp-tier[data-tier='PARTNER'] .sp-box { border-color: rgba(59, 23, 61, .2); padding: 12px 16px; }
+@media (min-width: 640px) {
+    .sp-tier[data-tier='PLATINUM'] .sp-row { --cols: 2; }
+    .sp-tier[data-tier='GOLD'] .sp-row { --cols: 3; }
+    .sp-tier[data-tier='SILVER'] .sp-row { --cols: 4; }
+    .sp-tier[data-tier='PARTNER'] .sp-row { --cols: 4; }
 }
-/* a sponsor without a logo file falls back to its name */
-.sponsor-logo span { font: 400 clamp(18px, 2vw, 24px)/1.15 var(--font-display); text-align: center; overflow-wrap: anywhere; }
+@media (min-width: 900px) { .sp-tier[data-tier='PARTNER'] .sp-row { --cols: 5; } }
+
+/* ---------- partner drawer (a native <dialog>, so focus is trapped and Esc closes it) ---------- */
+.sp-drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(448px, 100%);
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    color: var(--plum);
+    background: var(--cream);
+    border: 0;
+    border-left: 1px solid var(--plum);
+    overflow-y: auto;
+}
+.sp-drawer::backdrop { background: rgba(29, 11, 32, .5); }
+.sp-drawer[open] { animation: sp-slide .25s cubic-bezier(.22, 1, .36, 1); }
+.sp-drawer[open]::backdrop { animation: sp-fade .2s ease; }
+@keyframes sp-slide { from { transform: translateX(100%); } }
+@keyframes sp-fade { from { opacity: 0; } }
+.sp-drawer-body { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-height: 100%; padding: 24px; }
+@media (min-width: 640px) { .sp-drawer-body { padding: 32px; } }
+.sp-drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid rgba(59, 23, 61, .16); }
+.sp-drawer-head h2 { margin: 0; font-size: 30px; font-weight: 700; }
+.sp-close { padding: 4px 0 0; font: 400 14px/1 'Inter', sans-serif; color: var(--plum); background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.sp-close:hover { opacity: .7; }
+.sp-form { display: grid; gap: 20px; }
+.sp-form .ed-input { padding: 10px 12px; border-color: rgba(59, 23, 61, .4); }
+.sp-direct { margin: 0; padding-top: 24px; border-top: 1px solid rgba(59, 23, 61, .16); font-size: 12px; color: rgba(59, 23, 61, .7); }
+@media (prefers-reduced-motion: reduce) { .sp-drawer[open], .sp-drawer[open]::backdrop { animation: none; } }

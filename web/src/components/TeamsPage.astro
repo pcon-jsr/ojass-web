@@ -1,0 +1,46 @@
+---
+import './TeamsPage.css';
+---
+<section class="tm">
+    <div class="tm-bar" id="tm-bar">
+        <div class="tm-switcher" id="tm-switcher" hidden>
+            <label class="ed-label" for="tm-select">Viewing team</label>
+            <select class="ed-input tm-select" id="tm-select"></select>
+        </div>
+        <button type="button" class="ed-btn" id="tm-create-toggle" aria-expanded="false" aria-controls="tm-create" hidden>+ Create team</button>
+    </div>
+
+    <form class="ed-card ed-pad tm-create" id="tm-create" hidden>
+        <h3 class="ed-small-title">Create a new team</h3>
+        <div class="tm-create-grid">
+            <div>
+                <label class="ed-label" for="tm-new-name">Team name</label>
+                <input class="ed-input" id="tm-new-name" name="name" type="text" required minlength="2" maxlength="80" placeholder="e.g. ByteBuilders" autocomplete="off" />
+            </div>
+            <div>
+                <label class="ed-label" for="tm-new-handle">Team username</label>
+                <input class="ed-input" id="tm-new-handle" name="team_username" type="text" required pattern="[a-z0-9_]{3,30}" title="3 to 30 letters, numbers or _" placeholder="bytebuilders" autocapitalize="none" autocomplete="off" />
+            </div>
+            <div class="tm-create-actions">
+                <button type="submit" class="ed-btn">Create</button>
+                <button type="button" class="ed-btn ed-btn--ghost" id="tm-create-cancel">Cancel</button>
+            </div>
+        </div>
+    </form>
+
+    <section class="ed-card tm-invites" id="tm-invites" aria-labelledby="tm-invites-title" hidden>
+        <div class="ed-band">
+            <h2 id="tm-invites-title">Invitations</h2>
+            <span class="count" id="tm-invites-count"></span>
+        </div>
+        <ul class="ed-rows ed-pad" id="tm-invites-list"></ul>
+    </section>
+
+    <div id="tm-main" aria-live="polite">
+        <div class="ed-skeleton" style="width: 40%; height: 40px"></div>
+        <div class="ed-skeleton" style="width: 25%"></div>
+    </div>
+</section>
+<script>
+    import '../scripts/teams/index.js';
+</script>

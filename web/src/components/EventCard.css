@@ -1,0 +1,134 @@
+/* The event poster card. Used on the home page and on /events, so both look the same. */
+/* poster grid: every card is a thin-bordered ivory box */
+.ev-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 640px) {
+    .ev-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .ev-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.ev-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.ev-link,
+.ev-link:hover {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    color: inherit;
+    text-decoration: none;
+}
+
+/* the box */
+.ev-link {
+    padding: 10px;
+    background: #fffff0;
+    border: 2px solid var(--plum);
+    transition:
+            transform 0.12s,
+            box-shadow 0.12s;
+}
+
+.ev-link:hover,
+.ev-link:focus-visible {
+    transform: translate(-3px, -3px);
+    box-shadow: 7px 7px 0 var(--coral, #fa625f);
+}
+
+.ev-poster {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    margin-bottom: 16px;
+    overflow: hidden;
+    background: var(--plum);
+}
+
+.ev-poster img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ev-link:hover .ev-poster img,
+.ev-link:focus-visible .ev-poster img {
+    transform: scale(1.03);
+}
+
+.ev-status {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+}
+
+.ev-eyebrow {
+    margin: 0 0 6px;
+    font: 600 12px/1.2 'Inter', sans-serif;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--faint);
+}
+
+.ev-title {
+    margin: 0 0 4px;
+    font: 700 24px/1.12 'Playfair Display', Georgia, serif;
+    letter-spacing: -0.02em;
+    color: var(--plum);
+    overflow-wrap: anywhere;
+}
+
+.ev-venue {
+    margin: 0 0 16px;
+    font-size: 16px;
+    color: rgba(59, 23, 61, 0.7);
+}
+
+.ev-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid rgba(59, 23, 61, 0.15);
+    font-size: 14px;
+    color: rgba(59, 23, 61, 0.75);
+}
+
+.ev-more {
+    flex: none;
+    font-weight: 500;
+    color: var(--plum);
+}
+
+.ev-arrow {
+    display: inline-block;
+    transition: transform 0.2s;
+}
+
+.ev-link:hover .ev-arrow,
+.ev-link:focus-visible .ev-arrow {
+    transform: translateX(3px);
+}
+
+.ev-empty {
+    grid-column: 1 / -1;
+}

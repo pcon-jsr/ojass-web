@@ -1,17 +1,18 @@
 ---
+import '../styles/editorial.css';
+import './EventCard.css';
 import './Events.css';
 
-// Used on the home page (limit + "all events" link) and on /events (filters).
-const { title = 'Events', limit = 0, filters = false, all = false } = Astro.props;
+// The events block on the home page. The cards are the same ones the /events page shows (EventCard.css).
+const { title = 'Events', limit = 3, all = false } = Astro.props;
 ---
 
-<section class="events" data-limit={limit || undefined} data-filters={filters ? 'yes' : undefined}>
+<section class="events" data-limit={limit}>
     <div class="events-head">
         <h2>{title}</h2>
         {all && <a class="btn ghost" href="/events">All events</a>}
     </div>
-    {filters && <div class="events-filters" role="group" aria-label="Filter by category"></div>}
-    <ul class="events-list" aria-live="polite">
+    <ul class="ev-grid ed-scope" aria-live="polite">
         <li class="events-note">Loading events…</li>
     </ul>
 </section>

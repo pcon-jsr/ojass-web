@@ -96,6 +96,7 @@
 /* ---------- username (highlighted) + account menu ---------- */
 .nav-user { position: relative; }
 
+
 .user-chip {
     display: flex;
     align-items: center;

@@ -1,3 +1,6 @@
+import { clearSession, session } from './session.js';
+import { confirmDialog } from './ui/toast.js';
+
 const TEXT = 'Eternal Epoch';
 const FONT = 'Ngetic, Georgia, serif';
 const WIDTH = 0.97; // wordmark width as a fraction of its box
@@ -151,7 +154,37 @@ class Wordmark {
     }
 }
 
+// Register and Log in are for visitors who are not logged in. A logged-in person who clicks one is asked,
+// then logged out (server session ended, local session removed) and taken to the page.
+async function logout(token) {
+    try { await fetch('/api/auth/logout', { method: 'POST', headers: { Authorization: `Bearer ${token}` } }); }
+    catch { /* offline: still drop the local session */ }
+    clearSession();
+}
+
+function guardAuthLinks(footer) {
+    footer.addEventListener('click', async (e) => {
+        const a = e.target.closest('a[href="/login"], a[href="/signup"]');
+        if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const s = session();
+        if (!s) return;
+        e.preventDefault();
+        const signup = a.getAttribute('href') === '/signup';
+        const ok = await confirmDialog({
+            title: 'Log out?',
+            message: `You are logged in as @${s.username}. Log out to ${signup ? 'register a new account' : 'log in with a different account'}?`,
+            confirmLabel: 'Log out',
+            danger: true,
+        });
+        if (!ok) return;
+        await logout(s.token);
+        location.href = a.href;
+    });
+}
+
 export function startFooter(footer) {
+    guardAuthLinks(footer);
+
     // mobile accordion (CSS only collapses once this class is on, so no-JS visitors see every link)
     footer.classList.add('is-acc');
     footer.querySelectorAll('.f-sec').forEach((sec) => {

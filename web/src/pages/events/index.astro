@@ -1,11 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Events from '../../components/Events.astro';
-import './index.css';
+import EventsPage from '../../components/EventsPage.astro';
+import '../../styles/editorial.css';
 ---
 
 <Base title="Events | OJASS '27">
-    <div class="events-page">
-        <Events title="All events" filters />
+    <div class="ed">
+        <EventsPage />
     </div>
 </Base>

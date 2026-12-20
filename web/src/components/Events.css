@@ -10,43 +10,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 24px;
+    margin-bottom: 32px;
 }
 
-.events-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
-.events-filters button {
-    padding: 6px 14px;
-    font: 600 14px var(--font-ui);
-    color: var(--ink);
-    background: transparent;
-    border: 2px solid var(--ink);
-    cursor: pointer;
-}
-.events-filters button[aria-pressed='true'] { color: var(--yellow); background: var(--ink); }
-
-.events-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 20px;
-}
 .events-note { grid-column: 1 / -1; color: var(--muted); }
-
-.event-card {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    height: 100%;
-    padding: 18px;
-    color: var(--text);
-    background: var(--surface);
-    border: 2px solid var(--ink);
-    text-decoration: none;
-    transition: transform .12s, box-shadow .12s;
-}
-.event-card:hover { color: var(--text); transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(--coral); }
-
-.event-card-banner { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 2px solid var(--ink); }
-.event-card h3 { margin-top: 4px; }
-.event-card .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.event-card .meta { font-size: 14px; color: var(--muted); }
-.event-card .foot { margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 600; }

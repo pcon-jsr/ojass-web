@@ -217,7 +217,7 @@ async def invite_member(team_id: int, body: InviteIn, bg: BackgroundTasks,
     bg.add_task(
         send_email, target.email, f"{c.username} invited you to join team {team.name} on OJASS",
         f"Hi {target.name},\n\n{c.name} (@{c.username}) invited you to join the team \"{team.name}\".\n"
-        f"Accept or decline here: {settings.frontend_url}/invites\n",
+        f"Accept or decline here: {settings.frontend_url}/teams\n",
     )
     return PendingInviteOut(username=target.username, name=target.name, invited_at=member.invited_at)
 
