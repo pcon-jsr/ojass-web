@@ -1,6 +1,6 @@
 # DOMAIN and HSTS_VALUE are set in the compose files.
 
-# shared by both sites (public website and admin panel)
+# shared by every site (public website, admin panel, ambassador dashboard)
 (common) {
 	encode zstd gzip
 
@@ -49,6 +49,17 @@ admin.{$DOMAIN} {
 
 	handle {
 		root * /srv/admin
+		file_server
+	}
+}
+
+# campus ambassador dashboard (same /api and /files as the other sites, so no CORS is needed)
+ambassador.{$DOMAIN} {
+	import common
+	header Referrer-Policy no-referrer
+
+	handle {
+		root * /srv/ambassador
 		file_server
 	}
 }

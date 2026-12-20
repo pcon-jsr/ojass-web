@@ -10,7 +10,7 @@ so new events and sponsors show up without a rebuild.
 | `/` | Home: hero, three events, sponsor slider |
 | `/events`, `/events/<slug>` | All events with a category filter; one event with its details, coordinator, rulebooks, Register box and (once published) results |
 | `/sponsors` | Sponsors grouped by tier: Title, Platinum, Gold, Silver, Partner |
-| `/signup`, `/signup/complete`, `/login`, `/forgot-password`, `/reset-password` | Accounts: an emailed link, then the details form |
+| `/signup`, `/signup/complete`, `/login`, `/forgot-password`, `/reset-password` | Accounts: an emailed link, then the details form. `/signup?ref=<CODE>` carries a campus ambassador's referral code through to the form (`scripts/referral.js`) |
 | `/account` | Profile, activation, ticket, event registrations, accommodation pass |
 | `/teams`, `/team?id=` | Create teams, invite people, manage members, register a team |
 

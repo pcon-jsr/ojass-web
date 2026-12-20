@@ -11,9 +11,9 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.routers import (
-    accommodation, admin_accommodation, admin_auth, admin_candidates, admin_checkin, admin_events,
+    accommodation, admin_accommodation, admin_ambassadors, admin_auth, admin_candidates, admin_checkin, admin_events,
     admin_materials, admin_overview, admin_payments, admin_results, admin_sponsors, admin_staff,
-    auth, events, me, payments, results, sponsors, teams,
+    ambassador, auth, events, me, payments, results, sponsors, teams,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -49,11 +49,11 @@ async def bad_database_input(request: Request, exc: DBAPIError):
 # staff-facing
 for r in (admin_auth, admin_events, admin_materials, admin_checkin, admin_candidates,
           admin_payments, admin_staff, admin_overview, admin_results, admin_sponsors,
-          admin_accommodation):
+          admin_accommodation, admin_ambassadors):
     app.include_router(r.router)
 
 # candidate-facing
-for r in (auth, me, events, teams, payments, results, sponsors, accommodation):
+for r in (auth, me, events, teams, payments, results, sponsors, accommodation, ambassador):
     app.include_router(r.router)
 
 

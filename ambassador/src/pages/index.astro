@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import StatCard from '../components/StatCard.astro';
+import '../components/Dashboard.css';
+---
+
+<Base title="Dashboard | OJASS '27 Campus Ambassadors">
+  <div class="ed">
+    <section id="state-loading" class="ed-card ed-pad am-notice loading" aria-live="polite">
+        <p>Loading your dashboard…</p>
+    </section>
+
+    <section id="state-blocked" class="ed-card ed-pad am-notice" hidden>
+        <h2>Ambassador access needed</h2>
+        <p id="blocked-text"></p>
+        <p class="ed-note">Want to become an OJASS campus ambassador? Ask the OJASS team to add your account.</p>
+        <a id="main-site" class="ed-btn ed-btn--ghost" href="/">Go to the OJASS website</a>
+    </section>
+
+    <section id="state-error" class="ed-card ed-pad am-notice" hidden>
+        <h2>Could not load</h2>
+        <p id="error-text"></p>
+        <button id="retry" class="ed-btn" type="button">Try again</button>
+    </section>
+
+    <div id="dash" class="dash" hidden>
+        <header class="ed-head">
+            <div>
+                <h1 id="hello">Hello</h1>
+                <p class="ed-sub">Numbers update on their own while this page is open.</p>
+            </div>
+        </header>
+
+        <div class="stats">
+            <StatCard id="stat-total" label="Total referrals" tone="total" />
+            <StatCard id="stat-paid" label="Paid" tone="paid" />
+            <StatCard id="stat-unpaid" label="Not paid yet" tone="unpaid" />
+            <StatCard id="stat-earn" label="Earnings" tone="earn" note />
+        </div>
+
+        <section class="ed-card am-panel" aria-labelledby="share-title">
+            <header class="ed-band"><h2 id="share-title">Your referral code</h2></header>
+            <div class="am-body">
+                <span class="am-code" id="code"></span>
+                <p class="ed-note">Share this link. Anyone who signs up through it gets your code applied automatically, or they can type the code when they sign up.</p>
+                <div class="am-link" id="share-link"></div>
+                <div class="share-actions">
+                    <button class="ed-btn" id="copy-link" type="button">Copy link</button>
+                    <button class="ed-btn ed-btn--ghost" id="copy-code" type="button">Copy code</button>
+                    <a class="ed-btn ed-btn--ghost" id="whatsapp" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="ed-card am-panel" aria-labelledby="refs-title">
+            <header class="ed-band">
+                <h2 id="refs-title">Your referrals</h2>
+                <button class="ed-btn ed-btn--ghost ed-btn--sm" id="refresh" type="button">Refresh</button>
+            </header>
+            <div class="am-body">
+                <div class="toolbar">
+                    <input id="search" class="ed-input ed-input--white" type="search" placeholder="Search by name or college" maxlength="100" aria-label="Search referrals" />
+                    <div class="seg" role="group" aria-label="Filter by payment">
+                        <button type="button" data-status="all" aria-pressed="true">All</button>
+                        <button type="button" data-status="paid" aria-pressed="false">Paid</button>
+                        <button type="button" data-status="unpaid" aria-pressed="false">Not paid</button>
+                    </div>
+                </div>
+                <div class="meta-row" aria-live="polite">
+                    <span id="list-status">Loading…</span>
+                    <span id="updated"></span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <caption class="sr">People who signed up with your referral code</caption>
+                        <thead>
+                            <tr><th scope="col">Name</th><th scope="col">College</th><th scope="col">Signed up</th><th scope="col">Payment</th><th scope="col">Paid on</th></tr>
+                        </thead>
+                        <tbody id="rows"></tbody>
+                    </table>
+                    <p class="empty" id="empty" hidden></p>
+                </div>
+                <button class="ed-btn ed-btn--ghost more" id="more" type="button" hidden>Load more</button>
+            </div>
+        </section>
+    </div>
+
+  </div>
+
+    <script>
+        import '../scripts/dashboard.js';
+    </script>
+</Base>

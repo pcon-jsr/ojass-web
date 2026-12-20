@@ -6,9 +6,9 @@ from sqlalchemy import text, update
 from app.config import settings
 from app.db import SessionLocal
 from app.models import (
-    AuthSession, Candidate, Event, EventCoordinator, EventStatus, Gender,
+    Ambassador, AuthSession, Candidate, Event, EventCoordinator, EventStatus, Gender,
     MemberStatus, Payment, PaymentStatus, Registration, RegistrationMember,
-    RegistrationStatus, Staff, StaffRole, StaffSession, Team, TeamMember,
+    Referral, RegistrationStatus, Staff, StaffRole, StaffSession, Team, TeamMember,
 )
 from app.security import hash_token, new_token
 from tests.util import HOST_COLLEGE, when
@@ -116,6 +116,19 @@ class Factory:
             db.add(StaffSession(staff_id=s.id, token_hash=hash_token(token), expires_at=when(hours=12)))
             await db.commit()
             return Actor(s.id, username, token)
+
+    # ---------- campus ambassadors ----------
+    async def ambassador(self, who: Actor, code="OJ27-TEST01", *, commission=None, active=True) -> int:
+        async with SessionLocal() as db:
+            a = Ambassador(candidate_id=who.id, referral_code=code, commission_paise=commission, is_active=active)
+            db.add(a)
+            await db.commit()
+            return a.id
+
+    async def refer(self, ambassador_id: int, who: Actor) -> None:
+        async with SessionLocal() as db:
+            db.add(Referral(ambassador_id=ambassador_id, candidate_id=who.id))
+            await db.commit()
 
     # ---------- events ----------
     async def event(self, slug=None, *, team=False, size=(2, 3), status=EventStatus.OPEN, max_participants=None,

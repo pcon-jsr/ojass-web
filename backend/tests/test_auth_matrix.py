@@ -17,7 +17,8 @@ DELETE /teams/{team_id}|POST /teams/{team_id}/invites|GET /me/invites|POST /me/i
 POST /me/invites/{team_id}/decline|DELETE /teams/{team_id}/members/{username}
 DELETE /teams/{team_id}/membership|GET /teams/{team_id}/eligibility
 POST /teams/{team_id}/events/{event_id}/registration|DELETE /teams/{team_id}/events/{event_id}/registration
-POST /payments/orders|GET /payments/status|POST /payments/verify|GET /me/accommodation|PUT /me/avatar"""
+POST /payments/orders|GET /payments/status|POST /payments/verify|GET /me/accommodation|PUT /me/avatar
+GET /ambassador/me|GET /ambassador/referrals"""
 # staff route -> roles allowed in at all (per-event ownership is tested with the events)
 STAFF = {
     "GET /admin/me": ALL, "POST /admin/me/password": ALL,
@@ -42,6 +43,9 @@ STAFF = {
     "GET /admin/accommodation": (S, V),
     "PUT /admin/candidates/{candidate_id}/accommodation": (S,),
     "DELETE /admin/candidates/{candidate_id}/accommodation": (S,),
+    "GET /admin/ambassadors": (S, V), "POST /admin/ambassadors": (S,),
+    "GET /admin/ambassadors/{ambassador_id}": (S, V), "PATCH /admin/ambassadors/{ambassador_id}": (S,),
+    "GET /admin/ambassadors/{ambassador_id}/referrals": (S, V),
 }
 PUB = re.split(r"[|\n]", PUBLIC)
 CAND = re.split(r"[|\n]", CANDIDATE)
@@ -65,6 +69,8 @@ BODIES = {
     "PATCH /admin/sponsors/{sponsor_id}": {"json": {}},
     "POST /admin/sponsors/{sponsor_id}/logo": {"files": {"file": ("a.png", b"x")}},
     "PUT /admin/candidates/{candidate_id}/accommodation": {"json": {"hostel": "H", "room_number": "1"}},
+    "POST /admin/ambassadors": {"json": {"candidate": "nobody"}},
+    "PATCH /admin/ambassadors/{ambassador_id}": {"json": {}},
     "POST /teams": {"json": {"name": "Team", "team_username": "team"}},
     "PATCH /teams/{team_id}": {"json": {"name": "New name"}},
     "POST /teams/{team_id}/invites": {"json": {"username": "someone"}},

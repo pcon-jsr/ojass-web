@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     # payments (Razorpay). Fees are in paise: 50000 = Rs 500. SET THESE to your real fees (minimum 100 = Rs 1).
     registration_fee_paise: int = Field(default=50000, ge=100)  # everyone else
     nitjsr_fee_paise: int = Field(default=30000, ge=100)  # NIT Jamshedpur students
+    # campus ambassadors: paise earned per referral that paid (a superadmin can set a different rate per person)
+    ambassador_commission_paise: int = Field(default=5000, ge=0)
     razorpay_key_id: str = ""
     razorpay_key_secret: str = ""
     razorpay_webhook_secret: str = ""

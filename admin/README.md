@@ -14,6 +14,7 @@ What a person sees depends on their role (see the root README); the API enforces
 | `checkin.js` | Volunteers: look a participant up by OJASS ID and check them in |
 | `candidates.js`, `payments.js` | Search participants and payments |
 | `accommodation.js` | Allot hostels and rooms |
+| `ambassadors.js` | Campus ambassadors: add one from an existing participant, set their code and rate, switch them on or off, see each one's referrals and earnings (SUPERADMIN edits, VIEWER reads) |
 | `sponsors.js` | Sponsors with tier, order, website and logo (max 3 MB) |
 | `staff.js` | Add staff and change roles |
 

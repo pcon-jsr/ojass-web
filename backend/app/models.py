@@ -386,3 +386,30 @@ class Accommodation(Base):
     allotted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = _created()
     updated_at: Mapped[datetime] = _updated()
+
+
+class Ambassador(Base):
+    """A campus ambassador: an ordinary candidate account plus a referral code. Made by a superadmin."""
+
+    __tablename__ = "ambassador"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    candidate_id: Mapped[int] = mapped_column(ForeignKey("candidate.id"), unique=True)
+    referral_code: Mapped[str] = mapped_column(String(20), unique=True)
+    # paise earned per paid referral; NULL means "use the AMBASSADOR_COMMISSION_PAISE default"
+    commission_paise: Mapped[int | None] = mapped_column(Integer)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"))
+    created_by: Mapped[int | None] = mapped_column(ForeignKey("staff.id"))
+    created_at: Mapped[datetime] = _created()
+    updated_at: Mapped[datetime] = _updated()
+
+
+class Referral(Base):
+    """Who signed up with whose code. A candidate can be referred at most once (at signup)."""
+
+    __tablename__ = "referral"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    ambassador_id: Mapped[int] = mapped_column(ForeignKey("ambassador.id"), index=True)
+    candidate_id: Mapped[int] = mapped_column(ForeignKey("candidate.id"), unique=True)
+    created_at: Mapped[datetime] = _created()

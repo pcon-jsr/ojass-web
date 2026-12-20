@@ -1,0 +1,15 @@
+---
+import './AuthCard.css';
+
+const { title, lead } = Astro.props;
+---
+
+<div class="ed">
+    <section class="auth">
+        <div class="ed-card ed-pad auth-card">
+            <h1>{title}</h1>
+            {lead && <p class="ed-sub auth-lead">{lead}</p>}
+            <slot />
+        </div>
+    </section>
+</div>

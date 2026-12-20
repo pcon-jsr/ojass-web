@@ -4,7 +4,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
-from app.models import AuthSession, Candidate, Staff, StaffRole, StaffSession
+from app.models import Ambassador, AuthSession, Candidate, Staff, StaffRole, StaffSession
 from app.security import hash_token
 
 bearer = HTTPBearer(auto_error=False)
@@ -60,3 +60,16 @@ def require_roles(*roles: StaffRole):
         return staff
 
     return check
+
+
+async def current_ambassador(
+    candidate: Candidate = Depends(current_candidate),
+    db: AsyncSession = Depends(get_session),
+) -> Ambassador:
+    """The logged-in candidate must also be an active campus ambassador."""
+    ambassador = await db.scalar(select(Ambassador).where(Ambassador.candidate_id == candidate.id))
+    if ambassador is None:
+        raise HTTPException(status_code=403, detail="This account is not an OJASS campus ambassador.")
+    if not ambassador.is_active:
+        raise HTTPException(status_code=403, detail="Your ambassador access has been switched off. Please contact the OJASS team.")
+    return ambassador

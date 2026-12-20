@@ -1,8 +1,17 @@
+import re
 from datetime import datetime
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 from app.models import Gender
+
+
+def clean_referral_code(v):
+    """Upper-case, trimmed; empty means "no code"."""
+    if not isinstance(v, str):
+        return v
+    v = v.strip().upper()
+    return v or None
 
 
 class SignupCompleteIn(BaseModel):
@@ -18,6 +27,12 @@ class SignupCompleteIn(BaseModel):
     phone: str | None = Field(default=None, pattern=r"^\+?[0-9]{7,15}$")
     year_of_study: int | None = Field(default=None, ge=1, le=8)
     city: str | None = Field(default=None, max_length=60)
+    referral_code: str | None = Field(default=None, max_length=30)  # a campus ambassador's code
+
+    @field_validator("referral_code", mode="before")
+    @classmethod
+    def clean_code(cls, v):
+        return clean_referral_code(v)
 
     @field_validator("username", mode="before")
     @classmethod
@@ -48,6 +63,19 @@ class EmailIn(BaseModel):
     @classmethod
     def lowercase(cls, v):
         return v.strip().lower() if isinstance(v, str) else v
+
+
+class SignupStartIn(EmailIn):
+    """Step 1 of signup: the email, plus the referral code the visitor arrived with (if any)."""
+
+    referral_code: str | None = Field(default=None, max_length=30)
+
+    @field_validator("referral_code", mode="before")
+    @classmethod
+    def clean_code(cls, v):
+        v = clean_referral_code(v)
+        # only passed on inside the emailed link, so anything that is not a plain code is dropped
+        return v if isinstance(v, str) and re.fullmatch(r"[A-Z0-9-]{3,20}", v) else None
 
 
 class TokenIn(BaseModel):

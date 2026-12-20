@@ -46,6 +46,11 @@ const years = [1, 2, 3, 4, 5, 6, 7, 8];
         <Field label="Phone" name="phone" type="tel" pattern="\+?[0-9]{7,15}" autocomplete="tel" placeholder="Optional" hint="Digits only, with the country code if outside India." />
     </fieldset>
 
+    <fieldset class="form-section">
+        <legend>Referral</legend>
+        <Field label="Referral code" name="referral_code" maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="Optional" hint="Got a code from an OJASS campus ambassador? Enter it here." />
+    </fieldset>
+
     <p class="form-status" role="status" hidden></p>
     <button class="btn" type="submit">Create account</button>
 </form>

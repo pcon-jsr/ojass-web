@@ -4,6 +4,7 @@ import { dashboard, audit, account, changePassword } from './views/overview.js';
 import { events } from './views/events.js';
 import { checkin } from './views/checkin.js';
 import { candidates } from './views/candidates.js';
+import { ambassadors } from './views/ambassadors.js';
 import { payments } from './views/payments.js';
 import { accommodation } from './views/accommodation.js';
 import { sponsors } from './views/sponsors.js';
@@ -14,6 +15,7 @@ const views = {
     events,
     checkin,
     candidates,
+    ambassadors,
     payments,
     accommodation,
     sponsors,
@@ -31,6 +33,7 @@ const access = {
         'dashboard',
         'events',
         'candidates',
+        'ambassadors',
         'payments',
         'accommodation',
         'sponsors',
@@ -132,7 +135,7 @@ async function render() {
     const root = el('div');
     $('view').replaceChildren(root);
     try {
-        if (id && ['events', 'checkin', 'candidates'].includes(view) && !/^\d+$/.test(id))
+        if (id && ['events', 'checkin', 'candidates', 'ambassadors'].includes(view) && !/^\d+$/.test(id))
             throw Error('Invalid record ID.');
         await views[view](root, staff, id);
     }
