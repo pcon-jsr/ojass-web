@@ -16,6 +16,7 @@ import {
     money,
     el,
     actions,
+    backLink,
 } from '../ui.js';
 
 // full-width box in the page grid
@@ -25,7 +26,7 @@ export async function candidates(root, staff, id, candidate = null) {
     if (id) {
         const path = `/admin/candidates/${id}`;
         heading(root, 'Candidate details');
-        root.append(link('← Back to candidates', '#candidates'));
+        root.append(backLink('Back to candidates', '#candidates'));
         const c = candidate ?? await api(path);
         const { payments, registrations, ...profile } = c;
         root.append(el('div', { class: 'page-grid' }, wide(section(c.name, details(profile), isSuper(staff) ? button(c.is_active ? 'Deactivate candidate' : 'Activate candidate', async () => {

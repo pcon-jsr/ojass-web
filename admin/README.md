@@ -10,7 +10,7 @@ What a person sees depends on their role (see the root README); the API enforces
 | View | For |
 |---|---|
 | `overview.js` | Dashboard numbers, audit log, own account and password |
-| `events.js` | Create and edit events (banner, rulebooks, coordinator name, team size), registrations, CSV export, check-in, results |
+| `events.js` | Events list (search, filters, sort, quick-inspect drawer) and the event workspace (Overview, Check-in, Registrations, Results tabs); coordinators are chosen with a search box (`coordinator-picker.js`) |
 | `checkin.js` | Volunteers: look a participant up by OJASS ID and check them in |
 | `candidates.js`, `payments.js` | Search participants and payments |
 | `accommodation.js` | Allot hostels and rooms |

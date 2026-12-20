@@ -81,8 +81,7 @@ export async function staffView(root, staff) {
 
     root.append(
         el('p', { class: 'muted' }, 'The staff API does not return active status. The edit form can set it, but cannot display its current value.'),
-        el('div', { class: 'toolbar' }, button('Refresh', reload), add),
-        list
+        el('section', { class: 'panel flush' }, el('div', { class: 'toolbar' }, el('div', { class: 'toolbar-group' }, button('Refresh', reload)), add), list)
     );
     await reload();
 }

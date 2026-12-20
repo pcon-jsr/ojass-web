@@ -3,19 +3,19 @@ import Base from '../layouts/Base.astro';
 import Login from '../components/Login.astro';
 import Nav from '../components/Nav.astro';
 import Header from '../components/Header.astro';
-import Notice from '../components/Notice.astro';
 import AdminContent from '../components/AdminContent.astro';
 import './index.css';
 ---
 
 <Base>
-    <Notice />
     <Login />
 
     <div id="app" hidden>
         <Header />
-        <Nav />
-        <AdminContent />
+        <div class="body-wrap">
+            <Nav />
+            <AdminContent />
+        </div>
     </div>
 
     <p id="boot">Loading admin panel…</p>

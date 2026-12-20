@@ -2,16 +2,19 @@
 import './Nav.css';
 ---
 
-<nav id="nav" class="admin-nav" aria-label="Admin navigation">
-    <select id="nav-select" class="nav-select" aria-label="Go to section"></select>
-    <a href="#dashboard" data-view="dashboard">Dashboard</a>
-    <a href="#events" data-view="events">Events</a>
-    <a href="#checkin" data-view="checkin">Check-in</a>
-    <a href="#candidates" data-view="candidates">Candidates</a>
-    <a href="#payments" data-view="payments">Payments</a>
-    <a href="#accommodation" data-view="accommodation">Accommodation</a>
-    <a href="#sponsors" data-view="sponsors">Sponsors</a>
-    <a href="#staff" data-view="staff">Staff</a>
-    <a href="#audit" data-view="audit">Audit log</a>
-    <a href="#account" data-view="account">Account</a>
+<nav id="nav" class="sidebar" aria-label="Admin navigation">
+    <div class="nav-list">
+        <a href="#dashboard" data-view="dashboard">Dashboard</a>
+        <a href="#events" data-view="events">Events</a>
+        <a href="#checkin" data-view="checkin">Check-in</a>
+        <a href="#candidates" data-view="candidates">Candidates</a>
+        <a href="#payments" data-view="payments">Payments</a>
+        <a href="#accommodation" data-view="accommodation">Accommodation</a>
+        <a href="#sponsors" data-view="sponsors">Sponsors</a>
+        <a href="#staff" data-view="staff">Staff</a>
+        <a href="#audit" data-view="audit">Audit log</a>
+    </div>
+    <div class="nav-list nav-bottom">
+        <a href="#account" data-view="account">Account</a>
+    </div>
 </nav>

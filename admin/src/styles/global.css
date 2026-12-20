@@ -1,40 +1,46 @@
+/* OJASS '27 admin: flat, square, compact. Tokens first, then base elements. */
 :root {
     color-scheme: light;
 
     /* surfaces and text */
-    --bg: #f5f6f8;
+    --bg: #f3f4f6;
     --surface: #fff;
     --surface-alt: #f9fafb;
-    --text: #1c2430;
-    --text-soft: #344054;
-    --muted: #667085;
+    --text: #111827;
+    --text-soft: #374151;
+    --muted: #6b7280;
 
     /* lines */
-    --border: #e3e7ee;
-    --border-strong: #cdd4df;
+    --border: #d1d5db;
+    --border-soft: #e5e7eb;
+    --border-strong: #cbd5e1;
 
-    /* accent (same blue as before) */
-    --primary: #174b85;
-    --primary-hover: #123b69;
-    --primary-soft: #eaf1f9;
-    --ring: rgba(23, 75, 133, 0.22);
+    /* accent */
+    --primary: #1e40af;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --ring: rgba(30, 64, 175, 0.25);
 
-    /* status colours: used for badges and notices */
-    --ok: #1f7a46;
-    --ok-soft: #e6f4ec;
-    --warn: #8a5a00;
-    --warn-soft: #fff3d6;
-    --bad: #b42318;
-    --bad-soft: #fdecea;
-    --info: #174b85;
-    --info-soft: #eaf1f9;
-    --neutral: #475467;
-    --neutral-soft: #eef0f4;
+    /* status colours */
+    --ok: #15803d;
+    --ok-soft: #f0fdf4;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --bad: #b91c1c;
+    --bad-soft: #fef2f2;
+    --info: #1e40af;
+    --info-soft: #eff6ff;
+    --neutral: #4b5563;
+    --neutral-soft: #f3f4f6;
 
     --radius: 0;
     --radius-sm: 0;
     --shadow: none;
     --shadow-lg: none;
+
+    --topbar-h: 46px;
+    --sidebar-w: 210px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 * {
@@ -47,7 +53,7 @@
 
 body {
     margin: 0;
-    font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font: 13px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     color: var(--text);
     background: var(--bg);
     -webkit-font-smoothing: antialiased;
@@ -60,34 +66,20 @@ p {
     margin: 0;
 }
 
-/* never wrap text */
-button,
-label,
-h1,
-h2,
-h3,
-legend,
-dt,
-.form-field,
-.cards > div {
-    white-space: nowrap;
-}
-
 h1 {
-    font-size: 24px;
+    font-size: 20px;
     line-height: 1.25;
-    font-weight: 650;
-    letter-spacing: -0.01em;
+    font-weight: 700;
 }
 
 h2 {
-    font-size: 16px;
+    font-size: 13px;
     line-height: 1.3;
-    font-weight: 650;
+    font-weight: 700;
 }
 
 h3 {
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 600;
 }
 
@@ -104,6 +96,29 @@ a:hover {
     color: var(--muted);
 }
 
+.mono {
+    font-family: var(--mono);
+    font-size: 12px;
+}
+
+.tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+.text-green {
+    color: var(--ok);
+    font-weight: 600;
+}
+
+.text-warn {
+    color: var(--warn);
+    font-weight: 600;
+}
+
 button,
 input,
 select,
@@ -114,30 +129,29 @@ textarea {
 
 /* ---------- buttons ---------- */
 button {
-    min-height: 36px;
-    padding: 6px 14px;
+    min-height: 30px;
+    padding: 5px 12px;
+    font-size: 12px;
     font-weight: 500;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
+    line-height: 1.3;
+    white-space: nowrap;
+    border: 1px solid var(--border);
+    border-radius: 0;
     background: var(--surface);
-    box-shadow: var(--shadow);
+    color: var(--text-soft);
     cursor: pointer;
-    transition: background-color 0.12s, border-color 0.12s, box-shadow 0.12s;
+    transition: background-color 0.1s, border-color 0.1s;
 }
 
 button:hover:not(:disabled) {
     background: var(--bg);
-    border-color: #b9c2cf;
-}
-
-button:active:not(:disabled) {
-    background: #eceff3;
+    color: var(--text);
 }
 
 button:disabled {
-    opacity: 0.5;
+    color: #9ca3af;
+    background: var(--surface-alt);
     cursor: not-allowed;
-    box-shadow: none;
 }
 
 button.primary {
@@ -147,18 +161,27 @@ button.primary {
 }
 
 button.primary:hover:not(:disabled) {
+    color: #fff;
     background: var(--primary-hover);
     border-color: var(--primary-hover);
 }
 
+button.primary:disabled {
+    color: #fff;
+    background: var(--primary);
+    border-color: var(--primary);
+    opacity: 0.5;
+}
+
 button.danger {
     color: var(--bad);
-    border-color: #f0b8b2;
+    border-color: var(--bad);
+    background: var(--surface);
 }
 
 button.danger:hover:not(:disabled) {
+    color: #991b1b;
     background: var(--bad-soft);
-    border-color: #e59a92;
 }
 
 button[aria-busy='true'] {
@@ -166,9 +189,48 @@ button[aria-busy='true'] {
     cursor: progress;
 }
 
+/* ---------- form controls ---------- */
+input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']),
+select,
+textarea {
+    min-height: 32px;
+    max-width: 100%;
+    padding: 5px 8px;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 0;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9ca3af;
+}
+
+input:focus:not([type='checkbox']):not([type='radio']),
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary);
+}
+
 :focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+    button {
+        min-height: 36px;
+    }
+
+    input:not([type='checkbox']):not([type='radio']):not([type='file']),
+    select {
+        min-height: 38px;
+        font-size: 16px; /* stops iOS zooming into the field */
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -181,7 +243,7 @@ button[aria-busy='true'] {
 #toasts {
     position: fixed;
     z-index: 2000; /* above the camera scanner */
-    top: 16px;
+    top: 58px;
     right: 16px;
     display: grid;
     gap: 10px;
@@ -194,8 +256,8 @@ button[aria-busy='true'] {
     --tone-soft: var(--info-soft);
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 14px 14px 14px 16px;
+    gap: 12px;
+    padding: 12px 12px 12px 14px;
     color: var(--text);
     background: var(--tone-soft);
     border: 2px solid var(--tone);
@@ -234,8 +296,8 @@ button[aria-busy='true'] {
     flex: none;
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: 34px;
+    height: 34px;
     background: var(--tone);
     border-radius: 50%;
 }
@@ -248,7 +310,7 @@ button[aria-busy='true'] {
 }
 
 .toast-text strong {
-    font-size: 16px;
+    font-size: 14px;
     line-height: 1.3;
 }
 
@@ -283,9 +345,9 @@ button.toast-close:hover:not(:disabled) {
 
 @media (max-width: 600px) {
     #toasts {
-        top: 8px;
-        right: 16px;
-        left: 16px;
+        top: 54px;
+        right: 12px;
+        left: 12px;
         width: auto;
     }
 }

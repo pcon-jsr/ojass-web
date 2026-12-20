@@ -62,26 +62,51 @@ export async function audit(root) {
     ])));
 }
 
+// Popup used by both the account menu and the Account page
+export function changePassword() {
+    modal('Change password', [
+        field('current_password', 'Current password', {
+            type: 'password',
+            required: true,
+            maxlength: 128,
+            autocomplete: 'current-password',
+            fullWidth: true
+        }),
+        field('new_password', 'New password', {
+            type: 'password',
+            required: true,
+            maxlength: 128,
+            autocomplete: 'new-password',
+            fullWidth: true
+        }),
+        field('confirm_password', 'Confirm new password', {
+            type: 'password',
+            required: true,
+            maxlength: 128,
+            autocomplete: 'new-password',
+            fullWidth: true
+        })
+    ], 'Update password', async ({ confirm_password, ...d }, close) => {
+        if (d.new_password !== confirm_password)
+            throw Error('The new passwords do not match.');
+        const r = await api('/admin/me/password', { method: 'POST', body: d });
+        close();
+        notice(r?.message || 'Password updated.');
+    });
+}
+
+const roleNames = { SUPERADMIN: 'Superadmin', EVENT_COORDINATOR: 'Event coordinator', VOLUNTEER: 'Volunteer', VIEWER: 'Viewer' };
+
 export async function account(root, staff) {
-    heading(root, 'Account');
-    root.append(el('div', { class: 'page-grid' }, section('Profile', details(staff)), section('Password', el('div', { class: 'actions' }, button('Change password', () => {
-        modal('Change password', [
-            field('current_password', 'Current password', {
-                type: 'password',
-                required: true,
-                maxlength: 128,
-                autocomplete: 'current-password'
-            }),
-            field('new_password', 'New password', {
-                type: 'password',
-                required: true,
-                maxlength: 128,
-                autocomplete: 'new-password'
-            })
-        ], 'Update password', async (d, close) => {
-            const r = await api('/admin/me/password', { method: 'POST', body: d });
-            close();
-            notice(r.message);
-        });
-    })))));
+    heading(root, 'My account', 'Your sign-in details and password.');
+    const shown = Object.fromEntries(Object.entries(staff).map(([k, v]) => [
+        k,
+        k === 'role' ? (roleNames[v] ?? v) : /_at$/.test(k) && v ? date(v) : v
+    ]));
+    root.append(el(
+        'div',
+        { class: 'page-grid' },
+        section('Profile', el('div', { class: 'profile-head' }, el('span', { class: 'avatar large', 'aria-hidden': 'true' }, (staff.name || staff.username || '?').charAt(0).toUpperCase()), el('div', {}, el('strong', {}, staff.name || staff.username), el('div', { class: 'muted' }, roleNames[staff.role] ?? staff.role))), details(shown)),
+        section('Password', el('p', { class: 'muted' }, 'Choose a strong password you do not use anywhere else.'), button('Change password', changePassword, { primary: true }))
+    ));
 }

@@ -1,13 +1,15 @@
 .login {
     max-width: 380px;
-    margin: 10vh auto 0;
-    padding: 28px;
+    margin: 12vh auto 0;
+    padding: 24px;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 0;
-    box-shadow: var(--shadow-lg);
 }
 
-.login h1 { font-size: 22px; }
-.login-form { margin-top: 20px; gap: 14px; }
-.login-form > button { justify-self: stretch; margin-top: 4px; min-height: 40px; }
+.login h1 { font-size: 20px; }
+.login-form { margin-top: 18px; gap: 14px; }
+.login-form > button { justify-self: stretch; margin-top: 4px; min-height: 36px; }
+
+@media (max-width: 480px) {
+    .login { margin: 6vh 12px 0; }
+}

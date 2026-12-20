@@ -1,45 +1,78 @@
-.admin-nav {
+.sidebar {
+    position: sticky;
+    top: var(--topbar-h);
+    flex: none;
     display: flex;
-    gap: 2px;
-    margin-bottom: 24px;
-    border-bottom: 1px solid var(--border);
-    flex-wrap: wrap;
+    flex-direction: column;
+    justify-content: space-between;
+    align-self: flex-start;
+    width: var(--sidebar-w);
+    height: calc(100vh - var(--topbar-h));
+    overflow-y: auto;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
 }
 
-.admin-nav a {
-    flex: none;
-    padding: 10px 14px;
-    color: var(--muted);
+.nav-list {
+    padding: 8px 0;
+}
+
+.nav-bottom {
+    padding: 4px 0;
+    border-top: 1px solid var(--border);
+}
+
+.sidebar a {
+    display: block;
+    padding: 8px 16px;
+    color: var(--text-soft);
     font-weight: 500;
     text-decoration: none;
-    white-space: nowrap;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-    transition: color .12s, border-color .12s;
 }
 
-.admin-nav a:hover { color: var(--text); border-bottom-color: var(--border-strong); }
-
-.admin-nav a[aria-current='page'] {
-    color: var(--primary);
-    font-weight: 600;
-    border-bottom-color: var(--primary);
+.sidebar a:hover {
+    color: var(--text);
+    background: var(--surface-alt);
 }
-/* dropdown replaces the tab row on mobile */
-.nav-select {
-    display: none;
-    width: 100%;
-    min-height: 40px;
-    margin-bottom: 12px;
-    padding: 7px 10px;
+
+.sidebar a[aria-current='page'] {
+    color: var(--text);
     font-weight: 600;
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    border-radius: 0;
+    background: var(--bg);
 }
 
 @media (max-width: 768px) {
-    .admin-nav { border-bottom: 0; margin-bottom: 12px; }
-    .admin-nav a { display: none; }
-    .nav-select { display: block; }
+    .sidebar {
+        display: none;
+        position: fixed;
+        top: var(--topbar-h);
+        bottom: 0;
+        left: 0;
+        z-index: 30;
+        height: auto;
+        background: #1e293b;
+        border-right: 1px solid #0f172a;
+    }
+
+    .sidebar.open {
+        display: flex;
+    }
+
+    .sidebar a {
+        color: #cbd5e1;
+    }
+
+    .sidebar a:hover {
+        color: #fff;
+        background: #334155;
+    }
+
+    .sidebar a[aria-current='page'] {
+        color: #fff;
+        background: #334155;
+    }
+
+    .nav-bottom {
+        border-top-color: #334155;
+    }
 }

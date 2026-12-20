@@ -1,6 +1,6 @@
 import { api, session, saveSession, clearSession } from './api.js';
-import { notice, run, el, button } from './ui.js';
-import { dashboard, audit, account } from './views/overview.js';
+import { notice, run, el, button, setCrumbs, closeDrawer } from './ui.js';
+import { dashboard, audit, account, changePassword } from './views/overview.js';
 import { events } from './views/events.js';
 import { checkin } from './views/checkin.js';
 import { candidates } from './views/candidates.js';
@@ -45,6 +45,8 @@ function showLogin() {
     renderVersion++;
     $('app').hidden = true;
     $('view').replaceChildren();
+    closeDrawer();
+    setMenu(false);
     $('login').hidden = false;
     $('boot').hidden = true;
 }
@@ -53,22 +55,63 @@ function showApp() {
     $('login').hidden = true;
     $('boot').hidden = true;
     $('app').hidden = false;
-    $('identity').textContent = `${staff.username} · ${staff.role}`;
+    const who = staff.name || staff.username;
+    $('identity').textContent = who;
+    $('identity-role').textContent = staff.role.replace('_', ' ').toLowerCase();
+    $('user-name').textContent = who;
+    $('user-role').textContent = staff.role.replace('_', ' ').toLowerCase();
+    $('user-avatar').textContent = who.charAt(0).toUpperCase();
+    setUserMenu(false);
     for (const a of $('nav').querySelectorAll('a'))
         a.hidden = !(access[staff.role] || ['account']).includes(a.dataset.view);
     render();
 }
 
-const navSelect = $('nav-select');
-navSelect.addEventListener('change', () => { location.hash = navSelect.value; });
-
-// mobile dropdown mirrors the visible nav links
-function syncNavSelect(view) {
-    navSelect.replaceChildren(...Array.from($('nav').querySelectorAll('a'))
-        .filter(a => !a.hidden)
-        .map(a => el('option', { value: a.dataset.view }, a.textContent)));
-    navSelect.value = view;
+// account menu in the top bar
+function setUserMenu(open) {
+    if (open)
+        setMenu(false);
+    $('user-pop').hidden = !open;
+    $('user-btn').setAttribute('aria-expanded', String(open));
 }
+$('user-btn').addEventListener('click', e => {
+    e.stopPropagation();
+    setUserMenu($('user-pop').hidden);
+});
+$('user-pop').addEventListener('click', e => {
+    if (e.target.closest('a, button'))
+        setUserMenu(false);
+});
+document.addEventListener('click', e => {
+    if (!e.target.closest('.user-menu'))
+        setUserMenu(false);
+});
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('user-pop').hidden) {
+        setUserMenu(false);
+        $('user-btn').focus();
+    }
+});
+$('menu-password').addEventListener('click', changePassword);
+
+// phones: the sidebar slides in from the Menu button
+const menuButton = $('menu-btn');
+function setMenu(open) {
+    if (open)
+        setUserMenu(false);
+    $('nav').classList.toggle('open', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+}
+menuButton.addEventListener('click', () => setMenu(!$('nav').classList.contains('open')));
+$('nav').addEventListener('click', e => {
+    if (e.target.closest('a'))
+        setMenu(false);
+});
+// a tap anywhere else closes the sidebar
+document.addEventListener('click', e => {
+    if (!e.target.closest('#nav, #menu-btn'))
+        setMenu(false);
+});
 
 async function render() {
     if (!staff)
@@ -83,7 +126,9 @@ async function render() {
         else
             a.removeAttribute('aria-current');
     }
-    syncNavSelect(view);
+    setMenu(false);
+    closeDrawer();
+    setCrumbs();
     const root = el('div');
     $('view').replaceChildren(root);
     try {
@@ -94,7 +139,7 @@ async function render() {
     catch (e) {
         if (version === renderVersion && staff) {
             notice(e.message, true);
-            root.append(el('p', {}, 'Unable to load this view.'), button('Retry', render));
+            root.append(el('p', { class: 'empty' }, 'Unable to load this view.'), button('Retry', render));
         }
     }
 }

@@ -1,4 +1,6 @@
 import { api, query } from '../api.js';
+import { openScanner } from '../scanner.js';
+import { toast } from '../toast.js';
 import {
     heading,
     section,
@@ -22,8 +24,10 @@ import {
 export async function accommodation(root, staff) {
     heading(root, 'Accommodation', 'Paid participants from other colleges.');
     const scanResult = el('div');
-    root.append(section('Look up accommodation QR', form([field('token', 'QR token or full /stay/ URL', { required: true })], 'Look up', async (d) => {
-        let token = d.token.trim();
+
+    // accepts the raw token or the whole /stay/ link a QR contains
+    async function lookup(raw) {
+        let token = raw.trim();
         try {
             const u = new URL(token, location.origin);
             if (u.pathname.includes('/stay/'))
@@ -31,8 +35,31 @@ export async function accommodation(root, staff) {
         }
         catch { }
         scanResult.replaceChildren();
-        scanResult.append(details(await api(`/accommodation/scan/${encodeURIComponent(token)}`)));
-    }), scanResult));
+        const data = await api(`/accommodation/scan/${encodeURIComponent(token)}`);
+        scanResult.replaceChildren(details(data));
+        return data;
+    }
+
+    const lookupForm = form([field('token', 'QR token or full /stay/ URL', { required: true, autocomplete: 'off' })], 'Look up', d => lookup(d.token));
+    // the camera reads the participant's room QR (on their phone or printout), so nothing has to be typed
+    lookupForm.querySelector('.form-actions').append(button('Scan with camera', async () => {
+        try {
+            await openScanner(async code => {
+                await lookup(code);
+                toast({ type: 'success', title: 'Accommodation found' });
+                return 'Found';
+            }, { once: true, prompt: "Point the camera at the participant's accommodation QR", failText: 'This is not an accommodation QR' });
+        }
+        catch (err) {
+            notice(err.message, true);
+        }
+    }));
+    root.append(section(
+        'Look up accommodation QR',
+        el('p', { class: 'muted' }, "Scan the QR from the participant's accommodation pass with the camera, or paste the token or /stay/ link from it."),
+        lookupForm,
+        scanResult
+    ));
     await paginated(root, [
         field('q', 'Search', { maxlength: 100 }),
         field('hostel', 'Hostel', { maxlength: 60 }),

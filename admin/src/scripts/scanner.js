@@ -2,7 +2,10 @@
 // one after another and hands each to `onCode(text)`, which returns a short message to show ("Checked in: ...").
 // Uses the browser's BarcodeDetector when it has one (Chrome / Android), otherwise the jsQR library (iPhone / Safari).
 // The camera needs HTTPS (or localhost).
-export async function openScanner(onCode) {
+//
+// Options: { once: true } closes the scanner after the first code `onCode` accepts (it throws for a bad one, and scanning goes on),
+//          { prompt, failText } change the on-screen wording.
+export async function openScanner(onCode, { once = false, prompt = 'Point the camera at the QR code on the ticket', failText = 'Could not check in this ticket' } = {}) {
     if (!navigator.mediaDevices?.getUserMedia)
         throw Error('The camera is not available here. Open the admin site over HTTPS.');
     const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
@@ -20,7 +23,7 @@ export async function openScanner(onCode) {
     video.srcObject = stream;
     const status = document.createElement('p');
     status.style.cssText = 'color:#fff;font:600 18px/1.4 system-ui,sans-serif;text-align:center;min-height:50px;margin:0;';
-    status.textContent = 'Point the camera at the QR code on the ticket';
+    status.textContent = prompt;
     const close = document.createElement('button');
     close.type = 'button';
     close.textContent = 'Close scanner';
@@ -31,7 +34,17 @@ export async function openScanner(onCode) {
 
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    let open = true, busy = false, lastCode = '', lastAt = 0;
+    let open = true, busy = false, lastCode = '', lastAt = 0, finish;
+    const closed = new Promise(resolve => {
+        finish = () => {
+            if (!open) return;
+            open = false;
+            stream.getTracks().forEach(t => t.stop());
+            box.remove();
+            resolve();
+        };
+    });
+    close.addEventListener('click', finish);
 
     const read = async () => {
         if (detector) {
@@ -53,9 +66,11 @@ export async function openScanner(onCode) {
                 if (code && (code !== lastCode || Date.now() - lastAt > 4000)) {
                     busy = true; lastCode = code; lastAt = Date.now();
                     status.textContent = 'Checking…';
-                    try { status.textContent = (await onCode(code)) || 'Done'; }
-                    catch (err) { status.textContent = err.message || 'Could not check in this ticket'; }
+                    let accepted = false;
+                    try { status.textContent = (await onCode(code)) || 'Done'; accepted = true; }
+                    catch (err) { status.textContent = err.message || failText; }
                     if (navigator.vibrate) navigator.vibrate(120);
+                    if (once && accepted) { finish(); return; }
                     lastAt = Date.now();
                     busy = false;
                 }
@@ -65,10 +80,5 @@ export async function openScanner(onCode) {
     };
     tick();
 
-    return new Promise(resolve => close.addEventListener('click', () => {
-        open = false;
-        stream.getTracks().forEach(t => t.stop());
-        box.remove();
-        resolve();
-    }));
+    return closed;
 }

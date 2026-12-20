@@ -10,7 +10,7 @@ Staff run everything from the admin panel: events, check-in, payments, accommoda
 | Folder | What it is | Details |
 |---|---|---|
 | [`web/`](web/README.md) | Public website (Astro, static files) | [web/README.md](web/README.md) |
-| [`admin/`](admin/README.md) | Admin panel (Astro, static files) | [admin/README.md](admin/README.md) |
+| [`admin/`](admin-bakup/README.md) | Admin panel (Astro, static files) | [admin/README.md](admin-bakup/README.md) |
 | [`backend/`](backend/README.md) | API (FastAPI + PostgreSQL) and its tests | [backend/README.md](backend/README.md) |
 | `Caddyfile`, `caddy.Dockerfile` | Web server: HTTPS, serves both sites, forwards `/api` and `/files` | |
 | `docker-compose.yml` | The whole stack: database, API, payment reconciler, Caddy | |

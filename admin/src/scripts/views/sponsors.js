@@ -108,7 +108,7 @@ export async function sponsors(root, staff) {
         ])));
     }
 
-    const bar = el('div', { class: 'toolbar' }, button('Refresh', reload));
+    const bar = el('div', { class: 'toolbar' }, el('div', { class: 'toolbar-group' }, button('Refresh', reload)));
     if (isSuper(staff)) {
         const add = addButton('Add sponsor', () => {
             modal('Add sponsor', [...fields({}), logoField(false)], 'Create sponsor', async (d, close) => {
@@ -132,6 +132,6 @@ export async function sponsors(root, staff) {
         });
         bar.append(add);
     }
-    root.append(bar, list);
+    root.append(el('section', { class: 'panel flush' }, bar, list));
     await reload();
 }
