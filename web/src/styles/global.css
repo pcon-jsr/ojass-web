@@ -1,8 +1,9 @@
-/* ==========================================================================
-   Theme + base styles for the public site.
-   Theme: BERRY SUNRISE. To change the look, change only the colours below
-   (use 6-digit hex: the hero's WebGL scene reads them from here).
-   ========================================================================== */
+@font-face {
+    font-family: 'Montserrat';
+    src: url('/fonts/montserrat-latin.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
 
 @font-face {
     font-family: 'Ngetic';
@@ -52,7 +53,7 @@
     --bad: #b42318;
 
     --font-display: 'Ngetic', Georgia, serif;
-    --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-ui: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
     --max-width: 1100px;
 }
 

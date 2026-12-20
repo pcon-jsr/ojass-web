@@ -1,10 +1,3 @@
-@import '@fontsource/playfair-display/latin-500.css';
-@import '@fontsource/playfair-display/latin-600.css';
-@import '@fontsource/playfair-display/latin-700.css';
-@import '@fontsource/inter/latin-400.css';
-@import '@fontsource/inter/latin-500.css';
-@import '@fontsource/inter/latin-600.css';
-
 .ed,
 .ed-scope {
     --plum: #3B173D;
@@ -22,7 +15,7 @@
 }
 
 .ed-scope {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-ui);
     color: var(--plum);
 }
 
@@ -30,7 +23,7 @@
     max-width: 1024px;
     margin: 0 auto;
     padding: clamp(112px, 17vh, 160px) 16px 96px;
-    font: 400 17px/1.55 'Inter', system-ui, -apple-system, sans-serif;
+    font: 400 17px/1.55 var(--font-ui);
     color: var(--plum);
 }
 
@@ -50,8 +43,8 @@
 .ed h1,
 .ed h2,
 .ed h3 {
-    font-family: 'Playfair Display', Georgia, serif;
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-weight: 400; /* Ngetic ships one weight; bold would be faked */
     letter-spacing: -0.02em;
     line-height: 1.12;
     color: var(--plum);
@@ -59,7 +52,7 @@
 
 .ed h1 {
     font-size: clamp(36px, 6vw, 48px);
-    font-weight: 700;
+    font-weight: 400;
 }
 
 :where(.ed) a {
@@ -116,7 +109,7 @@
     justify-content: center;
     gap: 6px;
     padding: 9px 16px;
-    font: 500 14px/1.2 'Inter', sans-serif;
+    font: 500 14px/1.2 var(--font-ui);
     color: var(--cream);
     background: var(--plum);
     border: 1px solid var(--plum);
@@ -191,7 +184,7 @@
 .ed-tag {
     display: inline-block;
     padding: 4px 10px;
-    font: 600 12px/1.2 'Inter', sans-serif;
+    font: 600 12px/1.2 var(--font-ui);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: #fff;
@@ -337,7 +330,7 @@
     flex: none;
     margin-bottom: -1px;
     padding: 14px 0 13px;
-    font: 500 16px/1.2 'Inter', sans-serif;
+    font: 500 16px/1.2 var(--font-ui);
     color: var(--muted);
     background: none;
     border: 0;
@@ -428,7 +421,7 @@
 
 .ed-row-title {
     padding: 0;
-    font: 500 18px/1.35 'Inter', sans-serif;
+    font: 500 18px/1.35 var(--font-ui);
     color: var(--plum);
     background: none;
     border: 0;
@@ -518,7 +511,7 @@
     width: 100%;
     min-width: 0;
     padding: 9px 12px;
-    font: 400 17px/1.4 'Inter', sans-serif;
+    font: 400 17px/1.4 var(--font-ui);
     color: var(--plum);
     background: transparent;
     border: 1px solid rgba(59, 23, 61, 0.35);
@@ -591,7 +584,7 @@ select.ed-input {
     flex: none;
     width: 36px;
     height: 36px;
-    font: 600 12px/1 'Inter', sans-serif;
+    font: 600 12px/1 var(--font-ui);
     color: var(--cream);
     background: var(--plum);
     border-radius: 999px !important;

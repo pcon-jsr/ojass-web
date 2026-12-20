@@ -38,7 +38,7 @@
 
 /* the box */
 .ev-link {
-    padding: 10px;
+    padding: 16px;
     background: #fffff0;
     border: 2px solid var(--plum);
     transition:
@@ -81,7 +81,7 @@
 
 .ev-eyebrow {
     margin: 0 0 6px;
-    font: 600 12px/1.2 'Inter', sans-serif;
+    font: 600 12px/1.2 var(--font-ui);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--faint);
@@ -89,7 +89,7 @@
 
 .ev-title {
     margin: 0 0 4px;
-    font: 700 24px/1.12 'Playfair Display', Georgia, serif;
+    font: 400 24px/1.12 var(--font-display);
     letter-spacing: -0.02em;
     color: var(--plum);
     overflow-wrap: anywhere;
