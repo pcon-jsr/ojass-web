@@ -1,5 +1,5 @@
 import { api, session, saveSession, clearSession } from './api.js';
-import { notice, run, el, button, setCrumbs, closeDrawer } from './ui.js';
+import { notice, run, el, button, setCrumbs, closeDrawer, hasUnsaved, confirmDiscard } from './ui.js';
 import { dashboard, audit, account, changePassword } from './views/overview.js';
 import { events } from './views/events.js';
 import { checkin } from './views/checkin.js';
@@ -161,6 +161,8 @@ $('login-form').addEventListener('submit', e => {
 });
 
 $('logout').addEventListener('click', () => run($('logout'), async () => {
+    if (!(await confirmDiscard('You have unsaved changes that will be lost if you sign out.')))
+        return;
     try {
         await api('/admin/auth/logout', { method: 'POST' });
     }
@@ -170,7 +172,21 @@ $('logout').addEventListener('click', () => run($('logout'), async () => {
     }
 }));
 
-window.addEventListener('hashchange', () => {
+// Moving to another page with unsaved edits: put the old address back, ask, and only then go.
+let leaving = false;
+window.addEventListener('hashchange', async e => {
+    if (leaving) {
+        leaving = false;
+    }
+    else if (hasUnsaved()) {
+        const target = location.hash;
+        history.replaceState(null, '', e.oldURL);
+        if (await confirmDiscard()) {
+            leaving = true;
+            location.hash = target;
+        }
+        return;
+    }
     notice();
     render();
 });

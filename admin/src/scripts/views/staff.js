@@ -16,8 +16,39 @@ import {
 export async function staffView(root, staff) {
     heading(root, 'Staff management');
     const list = el('div');
+    const meta = el('span', { class: 'meta tabular' });
+    let all = [];
+    let q = '';
+    let role = '';
+
+    const search = el('input', { type: 'search', placeholder: 'Search username, role, ID…', 'aria-label': 'Search staff' });
+    search.addEventListener('input', () => {
+        q = search.value;
+        draw();
+    });
+
+    const roleSel = el('select', { 'aria-label': 'Filter by role' },
+        [['', 'All roles'], ...roles.map(r => [r, r.replaceAll('_', ' ')])].map(([value, text]) => el('option', { value }, text)));
+    roleSel.addEventListener('change', () => {
+        role = roleSel.value;
+        draw();
+    });
+
     async function reload() {
-        const rows = await api('/admin/staff');
+        all = await api('/admin/staff');
+        draw();
+    }
+
+    function draw() {
+        // every word typed must match somewhere (so "event coord" finds EVENT_COORDINATOR)
+        const terms = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const rows = all.filter(s => {
+            if (role && s.role !== role)
+                return false;
+            const hay = [s.id, s.username, s.role, s.role.replaceAll('_', ' ')].join(' ').toLowerCase();
+            return terms.every(t => hay.includes(t));
+        });
+        meta.textContent = `Showing ${rows.length} of ${all.length}`;
         list.replaceChildren(table(['ID', 'Username', 'Role', 'Actions'], rows.map(s => [
             s.id,
             s.username,
@@ -53,7 +84,7 @@ export async function staffView(root, staff) {
                     notice('Password reset.');
                 });
             }, { danger: true }) : 'Use Account to change your password')
-        ])));
+        ]), { empty: all.length ? 'No staff match your search or filter.' : 'No staff yet.' }));
     }
 
     const add = addButton('Add staff', () => {
@@ -81,7 +112,7 @@ export async function staffView(root, staff) {
 
     root.append(
         el('p', { class: 'muted' }, 'The staff API does not return active status. The edit form can set it, but cannot display its current value.'),
-        el('section', { class: 'panel flush' }, el('div', { class: 'toolbar' }, el('div', { class: 'toolbar-group' }, button('Refresh', reload)), add), list)
+        el('section', { class: 'panel flush' }, el('div', { class: 'toolbar' }, el('div', { class: 'toolbar-group' }, search, roleSel, button('Refresh', reload), meta), add), list)
     );
     await reload();
 }

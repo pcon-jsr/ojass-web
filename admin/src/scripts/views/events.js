@@ -18,6 +18,8 @@ import {
     canCheckIn,
     confirmAction,
     confirmModal,
+    confirmDiscard,
+    guardUnsaved,
     statuses,
     categories,
     regStatuses,
@@ -37,7 +39,19 @@ import { toast } from '../toast.js';
 import { coordinatorPicker } from '../coordinator-picker.js';
 
 const base = '/admin/events';
-const LIST_LIMIT = 200;
+const PAGE = 200; // the most the API returns per request
+
+// Every event, fetched page by page, so a fest is never cut off at one page.
+async function allEvents() {
+    const all = [];
+    for (let page = 0; page < 100; page++) {
+        const rows = await api(`${base}${query({ limit: PAGE, offset: page * PAGE })}`);
+        all.push(...rows);
+        if (rows.length < PAGE)
+            break;
+    }
+    return all;
+}
 
 /* ------------------------------------------------------------------ */
 /* form helpers                                                        */
@@ -411,6 +425,7 @@ function createResults(staff, e, onData) {
     const node = el('div', { class: 'stack' });
     let data = null;
     let current = null;
+    guardUnsaved(node, () => current?.dirty().length ?? 0);
 
     async function load() {
         render(await api(path));
@@ -482,7 +497,10 @@ function createResults(staff, e, onData) {
                 : 'Results are not yet public. Blank position clears it. Equal positions are allowed. Save draft changes before publishing.'),
             el('section', { class: 'panel flush' },
                 el('div', { class: 'toolbar' },
-                    el('div', { class: 'toolbar-group' }, editable ? [save, publishButton] : null, button('Refresh results', load)),
+                    el('div', { class: 'toolbar-group' }, editable ? [save, publishButton] : null, button('Refresh results', async () => {
+                        if (await confirmDiscard('Refreshing will discard your unsaved draft positions.'))
+                            await load();
+                    })),
                     editable ? counter : null),
                 table(['ID', 'Entry', 'Members', 'Checked in', 'Draft position', 'Published position'], rows, { empty: 'Nobody is registered yet.' }))
         );
@@ -655,8 +673,7 @@ function eventsList(root, rows) {
         el('div', { class: 'toolbar' },
             el('div', { class: 'toolbar-group' }, search, catSel, statSel, banSel, sizeSel, button('Reset', reset)),
             el('div', { class: 'toolbar-group' }, meta, prev, next)),
-        holder,
-        rows.length >= LIST_LIMIT ? el('div', { class: 'panel-foot' }, `Only the first ${LIST_LIMIT} events are loaded.`) : null
+        holder
     ));
     draw();
 }
@@ -668,7 +685,7 @@ export async function events(root, staff, id) {
         return;
     }
     const bar = heading(root, isSuper(staff) ? 'Events' : 'My events');
-    const rows = await api(`${base}?limit=${LIST_LIMIT}`);
+    const rows = await allEvents();
     if (isSuper(staff)) {
         bar.append(addButton('Create event', async () => {
             const staffList = await api('/admin/staff');
@@ -786,7 +803,10 @@ async function eventDetail(root, staff, e, staffList = null) {
     }
 
     async function editBasics() {
-        const existing = await api(`${base}?limit=${LIST_LIMIT}`);
+        // saving rebuilds the whole page, which would wipe unsaved draft positions
+        if (!(await confirmDiscard('Changing the name, category or status reloads this page and discards your unsaved draft positions.')))
+            return;
+        const existing = await allEvents();
         modal(`Edit ${e.name}`, basicFields(e, existing.map(x => x.category)), 'Save', async (d, close) => {
             const updated = await api(path, { method: 'PATCH', body: changed(d, e) });
             close();

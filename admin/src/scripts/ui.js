@@ -354,6 +354,45 @@ export function confirmModal({ title, message, confirmLabel = 'Confirm', danger 
     });
 }
 
+// Unsaved-changes guard. A view that holds edits the user has not saved registers itself:
+//   guardUnsaved(node, () => number of unsaved changes)
+// `node` is the view's root element; once it has been shown and later removed from the page the guard drops itself.
+// The browser warns on reload / tab close, and main.js asks before moving to another page.
+const guards = new Set();
+
+export function guardUnsaved(node, count) {
+    guards.add({ node, count, seen: false });
+}
+
+export function hasUnsaved() {
+    let dirty = false;
+    for (const g of guards) {
+        if (g.node.isConnected)
+            g.seen = true;
+        else if (g.seen) {
+            guards.delete(g);
+            continue;
+        }
+        if (g.node.isConnected && g.count() > 0)
+            dirty = true;
+    }
+    return dirty;
+}
+
+window.addEventListener('beforeunload', e => {
+    if (hasUnsaved()) {
+        e.preventDefault();
+        e.returnValue = '';
+    }
+});
+
+// Resolves true when there is nothing unsaved or the user agrees to throw it away.
+export async function confirmDiscard(message = 'You have unsaved changes that will be lost if you leave.') {
+    if (!hasUnsaved())
+        return true;
+    return confirmModal({ title: 'Unsaved changes', message, confirmLabel: 'Discard changes', danger: true });
+}
+
 // Right-hand detail drawer. Only one is open at a time; Esc, the backdrop or Close dismiss it.
 let dismissDrawer = null;
 
