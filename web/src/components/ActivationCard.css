@@ -16,14 +16,15 @@
     color: rgba(59, 23, 61, 0.7);
 }
 
-.act-id {
-    padding: 10px 16px;
-    font: 400 clamp(22px, 4vw, 26px)/1.2 var(--font-display);
-    letter-spacing: 0.04em;
+.act-body .act-id {   /* .act-body p sets 16px, so this needs the same weight of selector */
+    padding: 18px 16px;
+    font: 400 clamp(32px, 7vw, 46px)/1.15 var(--font-display);
+    letter-spacing: 0.06em;
+    -webkit-text-stroke: 1.4px currentColor;   /* Ngetic has a single weight: the outline makes it bolder */
     text-align: center;
     color: var(--plum);
     background: var(--yellow);
-    border: 1px solid rgba(59, 23, 61, 0.3);
+    border: 2px solid var(--plum);
     user-select: all;
 }
 

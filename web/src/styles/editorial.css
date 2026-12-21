@@ -27,6 +27,11 @@
     color: var(--plum);
 }
 
+/* wider page for the poster grid (about the width of the navbar) */
+.ed.ed--wide {
+    max-width: 1200px;
+}
+
 @media (min-width: 640px) {
     .ed {
         padding-left: 24px;
@@ -448,15 +453,6 @@
     margin: 6px 0 0;
     font-size: 14px;
     color: var(--bad);
-}
-
-.ed-why::before {
-    content: '';
-    flex: none;
-    width: 6px;
-    height: 6px;
-    background: var(--bad);
-    transform: translateY(-1px);
 }
 
 .ed-rows--compact .ed-row {
