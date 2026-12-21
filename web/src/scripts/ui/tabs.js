@@ -1,7 +1,3 @@
-// Underlined tabs shared by /teams and /account (styles: .ed-tabs / .ed-tab in styles/editorial.css).
-//   tabButton({ key, label, badge })   builds one <button role="tab">
-//   initTabs(list, active, onSelect)   wires clicks and arrow keys on a [role="tablist"] element
-// onSelect(key, { user }) runs for the first tab too; user is true when the person picked it themselves.
 import { el } from '../format.js';
 
 export function tabButton({ key, label, badge, prefix = '' }) {
@@ -13,6 +9,24 @@ export function tabButton({ key, label, badge, prefix = '' }) {
     b.append(el('span', '', label));
     if (badge) b.append(el('span', 'ed-tab-badge', badge));
     return b;
+}
+
+// Show which side still has tabs off-screen (the CSS turns these classes into a fade).
+function watchOverflow(list) {
+    const update = () => {
+        const max = list.scrollWidth - list.clientWidth;
+        list.classList.toggle('can-scroll-left', list.scrollLeft > 4);
+        list.classList.toggle('can-scroll-right', max > 4 && list.scrollLeft < max - 4);
+    };
+    list.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(list); // also fires when the list is first shown or the phone is rotated
+    update();
+}
+
+// Scroll the row so the selected tab sits in the middle (the browser clamps it at either end).
+function centreTab(list, tab, smooth) {
+    if (list.scrollWidth <= list.clientWidth) return;
+    list.scrollTo({ left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2, behavior: smooth ? 'smooth' : 'auto' });
 }
 
 export function initTabs(list, active, onSelect) {
@@ -27,7 +41,8 @@ export function initTabs(list, active, onSelect) {
             t.setAttribute('aria-selected', String(on));
             t.tabIndex = on ? 0 : -1;
         }
-        if (focus) target.focus();
+        if (focus) target.focus({ preventScroll: true });
+        centreTab(list, target, user);
         onSelect(target.dataset.tab, { user });
     }
 
@@ -46,6 +61,8 @@ export function initTabs(list, active, onSelect) {
         activate(tabs[next].dataset.tab, { focus: true, user: true });
     });
 
+    watchOverflow(list);
     activate(active);
+    requestAnimationFrame(() => centreTab(list, shown().find(t => t.getAttribute('aria-selected') === 'true') ?? shown()[0], false)); // once laid out
     return { activate };
 }

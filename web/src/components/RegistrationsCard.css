@@ -16,3 +16,12 @@
 .ed-rows > li.acct-reg:last-child .ed-row {
     padding-bottom: 0;
 }
+
+/* Shows 5 registrations, the rest scroll. The height is set in registrations.js. */
+.acct-reg-scroll.is-capped {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(59, 23, 61, 0.4) transparent;
+}

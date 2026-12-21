@@ -328,6 +328,23 @@
     display: none;
 }
 
+/* When there are more tabs than fit (phones), the side with hidden tabs fades out so people know to swipe.
+   The classes are set by initTabs in scripts/ui/tabs.js. */
+.ed-tabs.can-scroll-right {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
+}
+
+.ed-tabs.can-scroll-left {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 44px), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 44px), transparent);
+}
+
+.ed-tabs.can-scroll-left.can-scroll-right {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent);
+}
+
 .ed-tab {
     display: inline-flex;
     align-items: center;

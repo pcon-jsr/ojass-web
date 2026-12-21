@@ -45,6 +45,23 @@ function row(r, reload) {
     return li;
 }
 
+const VISIBLE_ROWS = 5;
+
+// Caps the list's height at exactly VISIBLE_ROWS rows; rows have different heights (wrapping meta text), so measure them.
+function capHeight(scroll) {
+    const rows = scroll.querySelectorAll('li.acct-reg');
+    if (rows.length <= VISIBLE_ROWS) {
+        scroll.style.maxHeight = '';
+        scroll.classList.remove('is-capped');
+        return;
+    }
+    scroll.style.maxHeight = '';
+    const limit = rows[VISIBLE_ROWS].offsetTop - rows[0].offsetTop;
+    if (limit <= 0) return; // tab is hidden, nothing to measure yet; the observer below retries once it shows
+    scroll.style.maxHeight = `${limit}px`;
+    scroll.classList.add('is-capped');
+}
+
 export async function renderRegistrations(me) {
     const body = $('registrations-body');
     const count = $('registrations-count');
@@ -69,7 +86,15 @@ export async function renderRegistrations(me) {
         }
         const ul = el('ul', 'ed-rows');
         ul.append(...regs.map(r => row(r, reload)));
-        body.replaceChildren(ul);
+        const scroll = el('div', 'acct-reg-scroll');
+        scroll.append(ul);
+        body.replaceChildren(scroll);
+        capHeight(scroll);
     };
+    // Row heights change with the width (text wraps) and the tab may start hidden, so re-measure whenever the body resizes.
+    new ResizeObserver(() => {
+        const scroll = body.querySelector('.acct-reg-scroll');
+        if (scroll) capHeight(scroll);
+    }).observe(body);
     await reload();
 }
