@@ -2,6 +2,7 @@
 // Everything comes from the OJASS API (/ambassador/me and /ambassador/referrals).
 import { get } from './api.js';
 import { requireSession } from './session.js';
+import { initTabs } from './tabs.js';
 import { $, clock, day, el, mainSite, rupees } from './format.js';
 
 const PAGE = 25;
@@ -19,6 +20,7 @@ function renderMe(me) {
     $('stat-total').textContent = me.stats.total;
     $('stat-paid').textContent = me.stats.paid;
     $('stat-unpaid').textContent = me.stats.unpaid;
+    $('refs-badge').textContent = me.stats.total || '';
     $('stat-earn').textContent = rupees(me.stats.earnings_paise);
     $('stat-earn-note').textContent = `${rupees(me.rate_paise)} for each paid referral`;
     $('code').textContent = me.referral_code;
@@ -113,6 +115,14 @@ $('search').addEventListener('input', e => {
 });
 
 $('more').addEventListener('click', () => loadReferrals({ append: true }));
+
+// ---------- tabs: Share / Your referrals (kept in the address as #referrals) ----------
+const TABS = ['share', 'referrals'];
+const tabs = initTabs($('dash-tabs'), TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'share', (key, { user }) => {
+    for (const t of TABS) $(`panel-${t}`).hidden = t !== key;
+    if (user) history.replaceState(null, '', key === 'share' ? location.pathname + location.search : `#${key}`);
+});
+addEventListener('hashchange', () => { if (TABS.includes(location.hash.slice(1))) tabs.activate(location.hash.slice(1)); });
 
 // ---------- loading and keeping up to date ----------
 async function load() {

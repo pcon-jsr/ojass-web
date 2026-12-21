@@ -76,3 +76,6 @@ td.name { font-weight: 600; }
 td.when { white-space: nowrap; color: var(--muted); font-size: 15px; }
 .empty { padding: 32px 16px; text-align: center; color: var(--muted); }
 .more { justify-self: center; }
+
+/* ---------- tabs (shared .ed-tabs look) ---------- */
+.dash .ed-tabs { margin: 0 0 -16px; }

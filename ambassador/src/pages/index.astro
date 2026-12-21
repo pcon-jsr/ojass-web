@@ -38,8 +38,13 @@ import '../components/Dashboard.css';
             <StatCard id="stat-earn" label="Earnings" tone="earn" note />
         </div>
 
-        <section class="ed-card am-panel" aria-labelledby="share-title">
-            <header class="ed-band"><h2 id="share-title">Your referral code</h2></header>
+        <div class="ed-tabs" role="tablist" aria-label="Dashboard sections" id="dash-tabs">
+            <button type="button" class="ed-tab" id="tab-share" data-tab="share" role="tab" aria-controls="panel-share"><span>Share</span></button>
+            <button type="button" class="ed-tab" id="tab-referrals" data-tab="referrals" role="tab" aria-controls="panel-referrals"><span>Your referrals</span><span class="ed-tab-badge" id="refs-badge"></span></button>
+        </div>
+
+        <section class="ed-card am-panel" id="panel-share" role="tabpanel" aria-labelledby="tab-share">
+            <header class="ed-band"><h2>Your referral code</h2></header>
             <div class="am-body">
                 <span class="am-code" id="code"></span>
                 <p class="ed-note">Share this link. Anyone who signs up through it gets your code applied automatically, or they can type the code when they sign up.</p>
@@ -52,9 +57,9 @@ import '../components/Dashboard.css';
             </div>
         </section>
 
-        <section class="ed-card am-panel" aria-labelledby="refs-title">
+        <section class="ed-card am-panel" id="panel-referrals" role="tabpanel" aria-labelledby="tab-referrals" hidden>
             <header class="ed-band">
-                <h2 id="refs-title">Your referrals</h2>
+                <h2>Your referrals</h2>
                 <button class="ed-btn ed-btn--ghost ed-btn--sm" id="refresh" type="button">Refresh</button>
             </header>
             <div class="am-body">
