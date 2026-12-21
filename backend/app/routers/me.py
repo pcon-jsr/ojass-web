@@ -10,7 +10,7 @@ from app.audit import audit
 from app.config import settings
 from app.db import get_session
 from app.deps import current_candidate
-from app.utils.images import read_image
+from app.utils.images import AVATAR_MAX, read_image
 from app.utils.fees import fee_for
 from app.models import ActorType, Candidate, Payment, PaymentStatus
 from app.schemas.auth import MeOut
@@ -50,7 +50,7 @@ async def upload_avatar(request: Request, file: UploadFile = File(...),
     """Profile picture, shown on the OJASS ticket. Step 1 of activation: payment needs it first.
     PNG, JPEG or WebP, at most 3 MB. A new upload replaces the old one."""
     from app.routers.auth import client_ip  # here, not at the top: auth.py imports build_me from this file
-    data, ext = await read_image(file)
+    data, ext = await read_image(file, AVATAR_MAX)
     name = f"{secrets.token_hex(12)}.{ext}"
 
     def _write() -> None:

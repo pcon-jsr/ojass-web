@@ -24,6 +24,8 @@ class Wordmark {
         this.pointer = { x: -9999, y: -9999, active: false };
         this.visible = false;
         this.idle = false;
+        this.raf = 0; // the loop only runs while the wordmark is on screen and something is moving (see wake)
+        this.ready = false;
         this.reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         const css = getComputedStyle(document.documentElement);
@@ -40,12 +42,19 @@ class Wordmark {
             this.pointer.y = p.clientY;
             this.pointer.active = true;
             this.idle = false;
+            this.wake();
         };
         ['pointermove', 'pointerdown', 'touchmove'].forEach((n) => addEventListener(n, move, { passive: true }));
         ['touchend', 'blur'].forEach((n) => addEventListener(n, () => (this.pointer.active = false)));
         document.addEventListener('mouseleave', () => (this.pointer.active = false));
 
-        new IntersectionObserver(([e]) => (this.visible = e.isIntersecting), { rootMargin: '80px' }).observe(box);
+        new IntersectionObserver(
+            ([e]) => {
+                this.visible = e.isIntersecting;
+                if (this.visible) this.wake();
+            },
+            { rootMargin: '80px' },
+        ).observe(box);
 
         addEventListener('resize', () => {
             clearTimeout(this._t);
@@ -57,11 +66,18 @@ class Wordmark {
         const fonts = document.fonts ? document.fonts.load(`100px Ngetic`) : Promise.resolve();
         fonts.then(() => {
             this.build();
-            const loop = () => {
-                this.update();
-                requestAnimationFrame(loop);
-            };
-            loop();
+            this.ready = true;
+            this.wake();
+        });
+    }
+
+    /** Start the frame loop if it is not running. It stops itself when off-screen or at rest. */
+    wake() {
+        if (this.raf || !this.ready) return;
+        this.raf = requestAnimationFrame(() => {
+            this.raf = 0;
+            this.update();
+            if (this.visible && !this.idle) this.wake();
         });
     }
 
@@ -105,6 +121,7 @@ class Wordmark {
             for (let x = 0; x < W; x += step)
                 if (data[(y * W + x) * 4 + 3] > 70) this.particles.push({ hx: x, hy: y, x, y, vx: 0, vy: 0 });
         this.idle = false;
+        this.wake();
     }
 
     update() {

@@ -15,7 +15,7 @@ from app.models import ActorType, EventMaterial, MaterialKind, Staff
 from app.routers.admin_events import _coordinator_ids, _load
 from app.routers.auth import client_ip
 from app.schemas.events import AdminEventOut, MaterialOut
-from app.utils.images import MAX_IMAGE_MB, check_image_size
+from app.utils.images import BANNER_MAX, MAX_IMAGE_MB, check_image_size, optimize_image
 
 router = APIRouter(prefix="/admin/events", tags=["admin-materials"])
 
@@ -150,8 +150,9 @@ async def upload_banner(
     if not ok:
         raise HTTPException(status_code=415, detail="The file content does not match its type")
 
+    data, new_ext = await run_in_threadpool(optimize_image, data, ext.lstrip("."), BANNER_MAX)
     folder = Path(settings.upload_dir) / str(event.id)
-    old, new = event.banner_file, f"{secrets.token_hex(16)}{ext}"
+    old, new = event.banner_file, f"{secrets.token_hex(16)}.{new_ext}"
     await run_in_threadpool(_write, folder / new, data)
     try:
         event.banner_file = new

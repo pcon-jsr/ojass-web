@@ -25,6 +25,7 @@ router = APIRouter(tags=["events"])
 async def list_events(
     category: str | None = Query(None, max_length=60),
     status: EventStatus | None = None,
+    active: bool = Query(False, description="Only events that are not completed or cancelled"),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_session),
@@ -41,6 +42,8 @@ async def list_events(
         q = q.where(Event.category == category)
     if status:
         q = q.where(Event.status == status)
+    if active:
+        q = q.where(Event.status.not_in([EventStatus.COMPLETED, EventStatus.CANCELLED]))
     return [summary(e, n) for e, n in (await db.execute(q)).all()]
 
 

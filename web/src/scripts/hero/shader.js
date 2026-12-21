@@ -1,13 +1,19 @@
 /* One full-hero fragment shader: sky, rays, sun and, under the horizon, the
    water that mirrors them (and the particle title). Colours come in as uniforms
-   read from global.css. Units are CSS pixels, y points down. */
+   read from global.css. Units are CSS pixels, y points down.
+   Plain WebGL1 (no Three.js): water.js feeds it one full-screen quad. */
 
 export const VERT = `
+    attribute vec2 aPos;
     varying vec2 vUv;
-    void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+    void main() { vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
 
 export const FRAG = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
+#else
+precision mediump float;
+#endif
 varying vec2 vUv;
 
 uniform vec2  uRes;     // hero size

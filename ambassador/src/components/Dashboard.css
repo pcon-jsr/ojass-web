@@ -9,19 +9,21 @@
 .dash .ed-head { margin-bottom: 0; }
 
 /* ---------- stats ---------- */
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.am-stat { padding: 20px 22px; border-top: 4px solid var(--plum); }
-.am-stat.paid { border-top-color: var(--ok); }
-.am-stat.unpaid { border-top-color: #8a5a00; }
-.am-stat.earn { border-top-color: var(--plum); background: var(--yellow); }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+/* no boxes: just a thin vertical line between the columns */
+.am-stat { padding: 8px 32px 12px; border-left: 1px solid var(--line-strong); }
+.am-stat:first-child { border-left: 0; padding-left: 0; }
 .am-stat-label { font: 600 13px/1.3 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
-.am-stat.earn .am-stat-label { color: var(--plum); }
 .am-stat-value { margin-top: 6px; font: 400 clamp(34px, 5vw, 46px)/1.05 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .am-stat-note { margin-top: 4px; font-size: 14px; color: var(--muted); }
 .am-stat.earn .am-stat-note { color: var(--plum); }
 
-@media (max-width: 860px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 420px) { .stats { gap: 12px; } .am-stat { padding: 16px; } }
+/* two columns on tablets and phones: the line sits between the two columns of each row */
+@media (max-width: 860px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 20px; }
+    .am-stat:nth-child(odd) { border-left: 0; padding-left: 0; }
+}
+@media (max-width: 420px) { .am-stat { padding: 8px 16px 12px; } .am-stat:nth-child(odd) { padding-left: 0; } }
 
 /* ---------- panels ---------- */
 .am-panel { padding: 0; }

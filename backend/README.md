@@ -32,7 +32,7 @@ tests/             see tests/README.md
 - **Auth.** Participants and staff have separate sessions (bearer tokens). Staff endpoints check the role in `deps.py`.
 - **Activation.** A participant's profile picture comes first (`PUT /me/avatar`), then payment. `POST /payments/orders` refuses until a picture exists.
   The OJASS ID is made when a payment is settled. Settling is safe to repeat, so the browser confirmation, the webhook and the reconciler can all arrive.
-- **Images.** Every image upload is limited to 3 MB and its type is checked from the file contents (`utils/images.py`).
+- **Images.** Every image upload is limited to 3 MB and its type is checked from the file contents (`utils/images.py`). Banners, logos and avatars are then shrunk (1200 / 400 / 512 px) and saved as WebP with Pillow; a file Pillow cannot decode is stored unchanged.
 - **Files.** Uploads live in the `uploads` volume under `/data/uploads` and are served by Caddy at `/files`.
 - **Campus ambassadors.** An ambassador is a participant plus a row in `ambassador` (code, optional rate, on/off). A signup made with a code adds a row to `referral`.
   A referral is *paid* when that person has a SUCCESS payment; earnings are worked out from that on every request (paid × rate), nothing is stored.

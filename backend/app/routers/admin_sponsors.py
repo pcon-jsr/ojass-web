@@ -14,7 +14,7 @@ from app.models import ActorType, Sponsor, Staff, StaffRole
 from app.routers.auth import client_ip
 from app.routers.sponsors import TIER_ORDER, sponsor_admin_out
 from app.schemas.sponsors import SponsorAdminOut, SponsorCreate, SponsorUpdate
-from app.utils.images import read_image
+from app.utils.images import LOGO_MAX, read_image
 
 router = APIRouter(tags=["admin-sponsors"])
 
@@ -85,7 +85,7 @@ async def update(sponsor_id: int, body: SponsorUpdate, request: Request,
 async def upload_logo(sponsor_id: int, request: Request, file: UploadFile = File(...),
                       staff: Staff = Depends(SUPER), db: AsyncSession = Depends(get_session)):
     s = await get_or_404(db, sponsor_id)
-    data, ext = await read_image(file)
+    data, ext = await read_image(file, LOGO_MAX)
 
     name = f"{secrets.token_hex(12)}.{ext}"
 
