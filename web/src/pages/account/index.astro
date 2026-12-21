@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProfileCard from '../../components/ProfileCard.astro';
+import ActivationCard from '../../components/ActivationCard.astro';
+import RegistrationsCard from '../../components/RegistrationsCard.astro';
+import AccommodationCard from '../../components/AccommodationCard.astro';
+import '../../styles/editorial.css';
+import '../../components/Account.css';
+---
+<Base title="My account | OJASS '27">
+    <div class="ed" id="account">
+        <header class="ed-head acct-head">
+            <div>
+                <h1>My account</h1>
+            </div>
+            <div class="ed-actions">
+                <a class="ed-btn ed-btn--ghost" href="/events">Browse events</a>
+                <a class="ed-btn" href="/teams">My teams</a>
+            </div>
+        </header>
+
+        <div class="ed-tabs" id="acct-tabs" role="tablist" aria-label="Account sections">
+            <button class="ed-tab" type="button" role="tab" id="tab-activation" data-tab="activation">Activation</button>
+            <button class="ed-tab" type="button" role="tab" id="tab-profile" data-tab="profile">Profile</button>
+            <button class="ed-tab" type="button" role="tab" id="tab-registrations" data-tab="registrations">Registrations</button>
+            <button class="ed-tab" type="button" role="tab" id="tab-accommodation" data-tab="accommodation" hidden>Accommodation</button>
+        </div>
+
+        <div class="ed-grid">
+            <div class="ed-col">
+                <ActivationCard />
+                <ProfileCard />
+                <RegistrationsCard />
+                <AccommodationCard />
+            </div>
+        </div>
+    </div>
+</Base>
+<script>
+    import '../../scripts/account/index.js';
+</script>

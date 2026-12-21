@@ -82,7 +82,7 @@ async def settle_payment(
     await db.commit()
     return SettleResult("settled", candidate.email, candidate.name, candidate.ojass_id)
 
-## TODO CREATE QR TICKET
+
 def receipt_email(name: str, ojass_id: str) -> tuple[str, str]:
     subject = f"Payment received: your OJASS ID is {ojass_id}"
     body = (

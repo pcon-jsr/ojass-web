@@ -1,0 +1,60 @@
+---
+import './SignupForm.css';
+import Field from './Field.astro';
+import Toggle from './Toggle.astro';
+
+// Signup step 2: opened from the emailed link (?token=...). Rules match SignupCompleteIn in the API.
+const genders = [
+    { value: 'M', label: 'Male' },
+    { value: 'F', label: 'Female' },
+    { value: 'OTHER', label: 'Other' },
+];
+const years = [1, 2, 3, 4, 5, 6, 7, 8];
+---
+
+<form id="signup-form" class="auth-form">
+    <fieldset class="form-section">
+        <legend>About you</legend>
+        <Field label="Full name" name="name" required minlength="2" maxlength="100" autocomplete="name" />
+        <Toggle label="Gender" name="gender" options={genders} required />
+    </fieldset>
+
+    <fieldset class="form-section">
+        <legend>Your login</legend>
+        <Field label="Username" name="username" required pattern="[a-z0-9_]{3,30}" autocomplete="username" autocapitalize="none" hint="3 to 30 letters, numbers or _" />
+        <div class="form-row">
+            <Field label="Password" name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" />
+            <Field label="Confirm password" name="confirm" type="password" required minlength="8" maxlength="128" autocomplete="new-password" />
+        </div>
+        <p class="form-note">Use at least 8 characters.</p>
+    </fieldset>
+
+    <fieldset class="form-section">
+        <legend>Where you study</legend>
+        <Field label="College" name="college" minlength="2" maxlength="150" autocomplete="organization" hint="Leave empty if you signed up with your @nitjsr.ac.in email." />
+        <div class="form-row">
+            <Field label="Year of study" name="year_of_study" as="select">
+                <option value="" selected>Optional</option>
+                {years.map(y => <option value={y}>{y}</option>)}
+            </Field>
+            <Field label="City" name="city" maxlength="60" autocomplete="address-level2" placeholder="Optional" />
+        </div>
+    </fieldset>
+
+    <fieldset class="form-section">
+        <legend>Contact</legend>
+        <Field label="Phone" name="phone" type="tel" pattern="\+?[0-9]{7,15}" autocomplete="tel" placeholder="Optional" hint="Digits only, with the country code if outside India." />
+    </fieldset>
+
+    <fieldset class="form-section">
+        <legend>Referral</legend>
+        <Field label="Referral code" name="referral_code" maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="Optional" hint="Got a code from an OJASS campus ambassador? Enter it here." />
+    </fieldset>
+
+    <p class="form-status" role="status" hidden></p>
+    <button class="btn" type="submit">Create account</button>
+</form>
+
+<script>
+    import '../scripts/auth/signup-complete.js';
+</script>

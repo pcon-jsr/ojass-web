@@ -1,0 +1,83 @@
+/* Ambassador dashboard, on the shared editorial styles (editorial.css). */
+
+.am-notice { max-width: 560px; margin: 4vh auto; display: grid; gap: 14px; justify-items: start; }
+.am-notice h2 { margin: 0; font-size: 30px; }
+.am-notice p { margin: 0; }
+.am-notice.loading { justify-items: center; text-align: center; width: 100%; }
+
+.dash { display: grid; gap: 32px; }
+.dash .ed-head { margin-bottom: 0; }
+
+/* ---------- stats ---------- */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+/* no boxes: just a thin vertical line between the columns */
+.am-stat { padding: 8px 32px 12px; border-left: 1px solid var(--line-strong); }
+.am-stat:first-child { border-left: 0; padding-left: 0; }
+.am-stat-label { font: 600 13px/1.3 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.am-stat-value { margin-top: 6px; font: 400 clamp(34px, 5vw, 46px)/1.05 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.am-stat-note { margin-top: 4px; font-size: 14px; color: var(--muted); }
+.am-stat.earn .am-stat-note { color: var(--plum); }
+
+/* two columns on tablets and phones: the line sits between the two columns of each row */
+@media (max-width: 860px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 20px; }
+    .am-stat:nth-child(odd) { border-left: 0; padding-left: 0; }
+}
+@media (max-width: 420px) { .am-stat { padding: 8px 16px 12px; } .am-stat:nth-child(odd) { padding-left: 0; } }
+
+/* ---------- panels ---------- */
+.am-panel { padding: 0; }
+.am-panel .ed-band { padding: 14px 24px; }
+.am-panel .ed-band h2 { font-size: 24px; }
+.am-body { display: grid; gap: 16px; padding: 24px; }
+.am-body > p { margin: 0; }
+
+/* ---------- share ---------- */
+.am-code {
+    justify-self: start;
+    padding: 6px 20px;
+    font: 400 clamp(28px, 5vw, 38px)/1.2 var(--font-display);
+    letter-spacing: .1em;
+    color: var(--plum);
+    background: var(--tint);
+    border: 1px dashed var(--plum);
+    user-select: all;
+}
+.am-link { padding: 10px 14px; overflow-wrap: anywhere; font-size: 15px; line-height: 1.45; background: var(--tint); border: 1px solid var(--line-strong); }
+.share-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.ed-btn--sm { padding: 6px 12px; font-size: 14px; }
+
+/* ---------- referrals ---------- */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.toolbar input[type='search'] { flex: 1 1 220px; width: auto; }
+.seg { display: inline-flex; }
+.seg button {
+    padding: 9px 16px;
+    font: 500 15px/1.2 var(--font-ui);
+    color: var(--plum);
+    background: transparent;
+    border: 1px solid rgba(59, 23, 61, .25);
+    margin-left: -1px;
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+}
+.seg button:first-child { margin-left: 0; }
+.seg button:hover { background: rgba(59, 23, 61, .06); }
+.seg button[aria-pressed='true'] { position: relative; color: var(--cream); background: var(--plum); border-color: var(--plum); }
+
+.meta-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 14px; color: var(--muted); }
+.meta-row .bad { color: var(--bad); font-weight: 600; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line-strong); background: #fff; }
+table { width: 100%; min-width: 600px; border-collapse: collapse; font-size: 16px; }
+th, td { padding: 12px 16px; text-align: left; vertical-align: middle; }
+th { font: 600 12px/1.2 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); background: var(--tint); border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
+td { border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+td.name { font-weight: 600; }
+td.when { white-space: nowrap; color: var(--muted); font-size: 15px; }
+.empty { padding: 32px 16px; text-align: center; color: var(--muted); }
+.more { justify-self: center; }
+
+/* ---------- tabs (shared .ed-tabs look) ---------- */
+.dash .ed-tabs { margin: 0 0 -16px; }

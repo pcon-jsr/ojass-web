@@ -1,6 +1,5 @@
-"""Defects found while writing the suite. Tests without a marker are fixed and guard against regressions.
-Each remaining one asserts the CORRECT behaviour and is marked xfail(strict),
-so the run stays green until the bug is fixed; then it fails and you delete the marker."""
+"""Regression tests for defects found earlier: odd input (huge, NUL bytes, unicode) must never cause a 500,
+and concurrent requests must not break the invariants."""
 import asyncio
 
 import pytest
@@ -9,10 +8,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Staff, StaffRole, Team
 from tests.factories import scalar
-
-
-def bug(why):
-    return pytest.mark.xfail(strict=True, reason=why)
 
 
 @pytest.mark.parametrize("path", ["/auth/login", "/admin/auth/login"])

@@ -1,0 +1,29 @@
+---
+import './Header.css';
+---
+
+<header class="header">
+    <div class="header-left">
+        <button id="menu-btn" class="menu-btn" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
+        <strong class="header-brand">OJASS '27 Admin</strong>
+        <nav id="crumbs" class="breadcrumb" aria-label="Breadcrumb"></nav>
+    </div>
+    <div class="header-account">
+        <div class="user-menu">
+            <button id="user-btn" class="user-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="user-pop">
+                <span id="user-avatar" class="avatar" aria-hidden="true"></span>
+                <span class="user-text"><span id="identity"></span><span id="identity-role" class="muted"></span></span>
+                <svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+            </button>
+            <div id="user-pop" class="user-pop" role="menu" hidden>
+                <div class="user-pop-head">
+                    <strong id="user-name"></strong>
+                    <span id="user-role" class="muted"></span>
+                </div>
+                <a href="#account" role="menuitem">My account</a>
+                <button id="menu-password" type="button" role="menuitem">Change password</button>
+                <button id="logout" type="button" role="menuitem" class="signout">Sign out</button>
+            </div>
+        </div>
+    </div>
+</header>

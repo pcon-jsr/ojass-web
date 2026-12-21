@@ -1,0 +1,29 @@
+---
+import './EventCard.css';
+import './EventsPage.css';
+// The /events page: every event as a poster, with a category filter.
+// (The home page shows the same cards, see Events.astro.) scripts/events-page.js fills the grid from GET /api/events.
+---
+<section class="ev">
+    <header class="ed-head ev-head">
+        <div class="ev-head-top">
+            <h1>All events</h1>
+            <div class="ev-type" id="ev-type" role="group" aria-label="Filter by individual or team events"></div>
+        </div>
+        <div class="ev-tabs" id="ev-tabs" role="group" aria-label="Filter by category"></div>
+    </header>
+
+    <ul class="ev-grid" id="ev-grid" aria-live="polite" aria-busy="true">
+        {[1, 2, 3].map(() => (
+                <li class="ev-card ev-card--loading" aria-hidden="true">
+                    <div class="ev-poster"></div>
+                    <div class="ed-skeleton" style="width: 30%"></div>
+                    <div class="ed-skeleton" style="width: 75%; height: 22px"></div>
+                    <div class="ed-skeleton" style="width: 50%"></div>
+                </li>
+        ))}
+    </ul>
+</section>
+<script>
+    import '../scripts/events-page.js';
+</script>

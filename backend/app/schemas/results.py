@@ -32,7 +32,6 @@ class ResultRow(BaseModel):
     checked_in: bool
     draft_position: int | None
     position: int | None  # published
-    points: int | None  # what the draft position is worth
 
 
 class ResultsOut(BaseModel):
@@ -46,12 +45,3 @@ class PublicResultRow(BaseModel):
     name: str
     college: str | None
     members: list[str]  # team members' names (empty for individuals)
-    points: int
-
-
-class LeaderboardRow(BaseModel):
-    rank: int
-    username: str
-    name: str
-    college: str
-    points: int

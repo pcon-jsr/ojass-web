@@ -21,7 +21,7 @@ from app.utils.text import like_escape
 
 router = APIRouter(prefix="/admin/candidates", tags=["admin-candidates"])
 
-LOOKUP = require_roles(StaffRole.SUPERADMIN, StaffRole.DESK_VOLUNTEER, StaffRole.VIEWER)
+LOOKUP = require_roles(StaffRole.SUPERADMIN, StaffRole.VIEWER)
 SUPER = require_roles(StaffRole.SUPERADMIN)
 
 
@@ -81,7 +81,7 @@ async def candidate_detail(candidate_id: int, staff: Staff = Depends(LOOKUP), db
         .where(RegistrationMember.candidate_id == c.id)
     )).all()
     items = [(r, e, None) for r, e in individual] + list(as_member)
-    items.sort(key=lambda x: (x[1].start_at, x[0].id))
+    items.sort(key=lambda x: (x[1].name, x[0].id))
     return CandidateDetailOut(
         **_out(c),
         payments=[PaymentBrief(

@@ -1,0 +1,19 @@
+---
+import Field from './Field.astro';
+---
+
+<form id="login-form" class="auth-form">
+    <Field label="Username or email" name="identifier" required maxlength="254" autocomplete="username" autocapitalize="none" />
+    <Field label="Password" name="password" type="password" required maxlength="128" autocomplete="current-password" />
+    <p class="form-status" role="status" hidden></p>
+    <button class="btn" type="submit">Log in</button>
+</form>
+
+<p class="auth-links">
+    <a href="/forgot-password">Forgot your password?</a>
+    <a href="/signup">Create an account</a>
+</p>
+
+<script>
+    import '../scripts/auth/login.js';
+</script>

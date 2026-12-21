@@ -1,0 +1,56 @@
+---
+import './SponsorTiers.css';
+// The sponsors page. scripts/sponsors-page.js fetches /api/sponsors and fills one block per tier.
+// Tier names match the backend's SponsorTier enum. "Partner with us" opens a side drawer.
+---
+<section class="sp">
+    <header class="sp-head">
+        <h1>Our Sponsors</h1>
+        <p>The organizations and partners backing engineering, design, and innovation at OJASS ’27.</p>
+        <button type="button" class="ed-btn" id="partner-open">Partner with us</button>
+    </header>
+
+    <p class="ed-empty" id="tiers-status" role="status">Loading sponsors…</p>
+    <div class="sp-tiers" id="tiers-list"></div>
+
+    <dialog class="sp-drawer" id="partner-drawer" aria-labelledby="partner-title">
+        <div class="sp-drawer-body">
+            <div>
+                <div class="sp-drawer-head">
+                    <h2 id="partner-title">Partner with us</h2>
+                    <button type="button" class="sp-close" id="partner-close">Close</button>
+                </div>
+                <form id="partner-form" class="sp-form">
+                    <div>
+                        <label class="ed-label" for="partner-org">Organization</label>
+                        <input class="ed-input" id="partner-org" name="org" type="text" required maxlength="120" placeholder="Company name" autocomplete="organization" />
+                    </div>
+                    <div>
+                        <label class="ed-label" for="partner-email">Email</label>
+                        <input class="ed-input" id="partner-email" name="email" type="email" required maxlength="160" placeholder="name@company.com" autocomplete="email" />
+                    </div>
+                    <div>
+                        <label class="ed-label" for="partner-tier">Tier</label>
+                        <select class="ed-input" id="partner-tier" name="tier">
+                            <option>Title Sponsor</option>
+                            <option>Platinum Sponsor</option>
+                            <option>Gold Sponsor</option>
+                            <option>Silver Sponsor</option>
+                            <option>Partner</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="ed-label" for="partner-notes">Message</label>
+                        <textarea class="ed-input" id="partner-notes" name="notes" rows="4" maxlength="1000" placeholder="Brief details about your sponsorship interest"></textarea>
+                    </div>
+                    <button type="submit" class="ed-btn ed-btn--block ed-btn--lg">Submit inquiry</button>
+                    <p class="ed-hint">This opens your email app with the inquiry filled in, addressed to the sponsorship team.</p>
+                </form>
+            </div>
+            <p class="sp-direct">Direct contact: <a href="mailto:sponsors@ojass.org">sponsors@ojass.org</a></p>
+        </div>
+    </dialog>
+</section>
+<script>
+    import '../scripts/sponsors-page.js';
+</script>

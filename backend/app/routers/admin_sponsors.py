@@ -9,31 +9,20 @@ from starlette.concurrency import run_in_threadpool
 from app.audit import audit
 from app.config import settings
 from app.db import get_session
-from app.deps import current_staff, require_roles
+from app.deps import require_roles
 from app.models import ActorType, Sponsor, Staff, StaffRole
 from app.routers.auth import client_ip
 from app.routers.sponsors import TIER_ORDER, sponsor_admin_out
 from app.schemas.sponsors import SponsorAdminOut, SponsorCreate, SponsorUpdate
+from app.utils.images import LOGO_MAX, read_image
 
 router = APIRouter(tags=["admin-sponsors"])
 
 SUPER = require_roles(StaffRole.SUPERADMIN)
-MAX_LOGO = 2 * 1024 * 1024
 
 
 def logo_folder() -> Path:
     return Path(settings.upload_dir) / "sponsors"
-
-
-def sniff(data: bytes) -> str | None:
-    """Decide the file type from its bytes, not from what the client says."""
-    if data.startswith(b"\x89PNG\r\n\x1a\n"):
-        return "png"
-    if data.startswith(b"\xff\xd8\xff"):
-        return "jpg"
-    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
-        return "webp"
-    return None
 
 
 def remove_logo(name: str | None) -> None:
@@ -52,7 +41,7 @@ async def get_or_404(db: AsyncSession, sponsor_id: int) -> Sponsor:
 
 
 @router.get("/admin/sponsors", response_model=list[SponsorAdminOut])
-async def list_all(staff: Staff = Depends(current_staff), db: AsyncSession = Depends(get_session)):
+async def list_all(staff: Staff = Depends(require_roles(StaffRole.SUPERADMIN, StaffRole.VIEWER)), db: AsyncSession = Depends(get_session)):
     rows = (await db.scalars(select(Sponsor))).all()
     rows.sort(key=lambda s: (TIER_ORDER[s.tier], s.display_order, s.id))
     return [sponsor_admin_out(s) for s in rows]
@@ -96,12 +85,7 @@ async def update(sponsor_id: int, body: SponsorUpdate, request: Request,
 async def upload_logo(sponsor_id: int, request: Request, file: UploadFile = File(...),
                       staff: Staff = Depends(SUPER), db: AsyncSession = Depends(get_session)):
     s = await get_or_404(db, sponsor_id)
-    data = await file.read(MAX_LOGO + 1)
-    if len(data) > MAX_LOGO:
-        raise HTTPException(status_code=413, detail="Logo must be 2 MB or smaller")
-    ext = sniff(data)
-    if ext is None:
-        raise HTTPException(status_code=422, detail="Logo must be a PNG, JPEG or WebP image")
+    data, ext = await read_image(file, LOGO_MAX)
 
     name = f"{secrets.token_hex(12)}.{ext}"
 

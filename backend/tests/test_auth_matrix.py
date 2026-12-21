@@ -2,7 +2,6 @@
 import re
 
 import pytest
-from fastapi.routing import APIRoute
 
 from app.main import app
 
@@ -11,38 +10,42 @@ ALL = (S, C, D, V)
 PUBLIC = """GET /|GET /health|GET /health/ready|POST /auth/signup/start|POST /auth/signup/complete
 POST /auth/login|POST /auth/logout|POST /auth/forgot-password|POST /auth/reset-password
 POST /admin/auth/login|POST /admin/auth/logout|GET /events|GET /events/{slug}|GET /events/{slug}/results
-GET /leaderboard/individual|GET /sponsors|GET /accommodation/scan/{token}|POST /payments/webhook"""
+GET /sponsors|GET /accommodation/scan/{token}|POST /payments/webhook"""
 CANDIDATE = """GET /me|POST /events/{event_id}/registration|DELETE /events/{event_id}/registration
 GET /me/registrations|POST /teams|GET /me/teams|GET /teams/{team_id}|PATCH /teams/{team_id}
 DELETE /teams/{team_id}|POST /teams/{team_id}/invites|GET /me/invites|POST /me/invites/{team_id}/accept
 POST /me/invites/{team_id}/decline|DELETE /teams/{team_id}/members/{username}
 DELETE /teams/{team_id}/membership|GET /teams/{team_id}/eligibility
 POST /teams/{team_id}/events/{event_id}/registration|DELETE /teams/{team_id}/events/{event_id}/registration
-POST /payments/orders|GET /payments/status|POST /payments/verify|GET /me/accommodation"""
+POST /payments/orders|GET /payments/status|POST /payments/verify|GET /me/accommodation|PUT /me/avatar
+GET /ambassador/me|GET /ambassador/referrals"""
 # staff route -> roles allowed in at all (per-event ownership is tested with the events)
 STAFF = {
     "GET /admin/me": ALL, "POST /admin/me/password": ALL,
     "GET /admin/staff": (S,), "POST /admin/staff": (S,), "PATCH /admin/staff/{staff_id}": (S,),
-    "POST /admin/events": (S,), "GET /admin/events": ALL, "GET /admin/events/{event_id}": (S, D, V),
-    "PATCH /admin/events/{event_id}": (S,), "PUT /admin/events/{event_id}/prizes": (S,),
+    "POST /admin/events": (S,), "GET /admin/events": ALL, "GET /admin/events/{event_id}": (S, V),
+    "PATCH /admin/events/{event_id}": (S,), "PUT /admin/events/{event_id}/banner": (S,),
     "PUT /admin/events/{event_id}/coordinators": (S,),
     "GET /admin/events/{event_id}/registrations": (S, D, V),
-    "GET /admin/events/{event_id}/registrations.csv": (S, D, V),
+    "GET /admin/events/{event_id}/registrations.csv": (S, V),
     "POST /admin/events/{event_id}/materials": (S,),
     "DELETE /admin/events/{event_id}/materials/{material_id}": (S,),
     "POST /admin/events/{event_id}/check-in": (S, D),
     "DELETE /admin/events/{event_id}/registrations/{registration_id}/check-in": (S, D),
-    "GET /admin/events/{event_id}/results": (S, D, V), "PUT /admin/events/{event_id}/results": (S,),
+    "GET /admin/events/{event_id}/results": (S, V), "PUT /admin/events/{event_id}/results": (S,),
     "POST /admin/events/{event_id}/results/publish": (S,),
-    "GET /admin/candidates": (S, D, V), "GET /admin/candidates/{candidate_id}": (S, D, V),
+    "GET /admin/candidates": (S, V), "GET /admin/candidates/{candidate_id}": (S, V),
     "PATCH /admin/candidates/{candidate_id}": (S,),
     "GET /admin/stats": (S, V), "GET /admin/audit-log": (S,),
     "GET /admin/payments": (S, V), "POST /admin/payments/{payment_id}/refund": (S,),
-    "GET /admin/sponsors": ALL, "POST /admin/sponsors": (S,), "PATCH /admin/sponsors/{sponsor_id}": (S,),
+    "GET /admin/sponsors": (S, V), "POST /admin/sponsors": (S,), "PATCH /admin/sponsors/{sponsor_id}": (S,),
     "POST /admin/sponsors/{sponsor_id}/logo": (S,), "DELETE /admin/sponsors/{sponsor_id}": (S,),
-    "GET /admin/accommodation": (S, D, V),
-    "PUT /admin/candidates/{candidate_id}/accommodation": (S, D),
-    "DELETE /admin/candidates/{candidate_id}/accommodation": (S, D),
+    "GET /admin/accommodation": (S, V),
+    "PUT /admin/candidates/{candidate_id}/accommodation": (S,),
+    "DELETE /admin/candidates/{candidate_id}/accommodation": (S,),
+    "GET /admin/ambassadors": (S, V), "POST /admin/ambassadors": (S,),
+    "GET /admin/ambassadors/{ambassador_id}": (S, V), "PATCH /admin/ambassadors/{ambassador_id}": (S,),
+    "GET /admin/ambassadors/{ambassador_id}/referrals": (S, V),
 }
 PUB = re.split(r"[|\n]", PUBLIC)
 CAND = re.split(r"[|\n]", CANDIDATE)
@@ -50,14 +53,13 @@ PROTECTED = CAND + list(STAFF)
 
 # Bodies/forms that pass validation, so the permission check is what answers.
 BODIES = {
+    "PUT /me/avatar": {"files": {"file": ("a.png", b"\x89PNG\r\n\x1a\n0000")}},
     "POST /admin/me/password": {"json": {"current_password": "x", "new_password": "y"}},
     "POST /admin/staff": {"json": {"username": "newone", "role": "VIEWER", "password": "p"}},
     "PATCH /admin/staff/{staff_id}": {"json": {}},
-    "POST /admin/events": {"json": {"slug": "abc", "name": "Abc", "category": "GENERAL", "venue": "v",
-        "start_at": "2030-01-01T10:00:00Z", "end_at": "2030-01-01T11:00:00Z",
-        "registration_deadline": "2030-01-01T09:00:00Z"}},
+    "POST /admin/events": {"json": {"slug": "abc", "name": "Abc", "category": "Verve"}},
     "PATCH /admin/events/{event_id}": {"json": {}},
-    "PUT /admin/events/{event_id}/prizes": {"json": {"prizes": []}},
+    "PUT /admin/events/{event_id}/banner": {"files": {"file": ("a.png", b"x")}},
     "PUT /admin/events/{event_id}/coordinators": {"json": {"staff_ids": []}},
     "POST /admin/events/{event_id}/materials": {"data": {"title": "t"}, "files": {"file": ("a.txt", b"hi")}},
     "POST /admin/events/{event_id}/check-in": {"json": {"registration_id": 1}},
@@ -67,6 +69,8 @@ BODIES = {
     "PATCH /admin/sponsors/{sponsor_id}": {"json": {}},
     "POST /admin/sponsors/{sponsor_id}/logo": {"files": {"file": ("a.png", b"x")}},
     "PUT /admin/candidates/{candidate_id}/accommodation": {"json": {"hostel": "H", "room_number": "1"}},
+    "POST /admin/ambassadors": {"json": {"candidate": "nobody"}},
+    "PATCH /admin/ambassadors/{ambassador_id}": {"json": {}},
     "POST /teams": {"json": {"name": "Team", "team_username": "team"}},
     "PATCH /teams/{team_id}": {"json": {"name": "New name"}},
     "POST /teams/{team_id}/invites": {"json": {"username": "someone"}},

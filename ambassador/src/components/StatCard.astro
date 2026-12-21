@@ -1,0 +1,10 @@
+---
+// One number on the dashboard. A script fills #<id> (and #<id>-note when there is a note).
+const { id, label, tone, note = false } = Astro.props;
+---
+
+<div class={`am-stat ${tone}`}>
+    <div class="am-stat-label">{label}</div>
+    <div class="am-stat-value" id={id}>–</div>
+    {note && <div class="am-stat-note" id={`${id}-note`}></div>}
+</div>

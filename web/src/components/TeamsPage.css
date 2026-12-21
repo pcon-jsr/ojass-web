@@ -1,0 +1,297 @@
+/* font for event names and member names: the site's theme font (set --tm-name-font to change it) */
+.tm {
+    --tm-name-font: var(--font-display, 'Ngetic'), Georgia, serif;
+}
+
+/* ---------- top bar: team dropdown + create ---------- */
+.tm-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 16px;
+    margin-bottom: 28px;
+}
+
+.tm-switcher {
+    flex: 1 1 260px;
+    max-width: 360px;
+    min-width: 0;
+}
+
+.tm-switcher .ed-label {
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.ed select.tm-select {
+    width: 100%;
+    padding: 10px 40px 10px 14px;
+    font: 600 17px/1.3 var(--font-ui);
+    color: var(--plum);
+    text-overflow: ellipsis;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%233B173D' stroke-width='1.8'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center;
+    border-color: var(--plum);
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+}
+
+.tm-bar .ed-btn {
+    flex: none;
+    margin-left: auto;
+}
+
+.tm-create {
+    margin-bottom: 32px;
+}
+
+.tm-create-grid {
+    display: grid;
+    gap: 16px;
+    align-items: end;
+}
+
+@media (min-width: 640px) {
+    .tm-create-grid {
+        grid-template-columns: 1fr 1fr auto;
+    }
+}
+
+.tm-create-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.tm-create-actions .ed-btn {
+    padding: 10px 18px;
+    font-size: 16px;
+}
+
+/* ---------- invitations ---------- */
+.tm-invites {
+    margin-bottom: 32px;
+}
+
+.tm-invites .ed-rows {
+    margin: 0;
+    padding: 8px 24px;
+}
+
+.tm-invites .ed-row {
+    padding: 14px 0;
+}
+
+/* ---------- the chosen team ---------- */
+.tm-title {
+    margin: 0 0 4px;
+    font-size: clamp(36px, 6vw, 48px);
+    overflow-wrap: anywhere;
+}
+
+.tm-meta {
+    margin: 0 0 24px;
+    font-size: 16px;
+    color: rgba(59, 23, 61, 0.65);
+}
+
+.tm-main-empty {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+}
+
+.tm-main-empty h1 {
+    margin: 0;
+}
+
+.tm-main-empty p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.tm-member {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 0;
+}
+
+.tm-member-who {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.tm-member-who > div {
+    min-width: 0;
+}
+
+.tm-member-name {
+    margin: 0;
+    font-family: var(--tm-name-font);
+    font-size: 21px;
+    font-weight: 400;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.tm-member-handle {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tm-member--pending .ed-avatar {
+    background: transparent;
+    color: var(--plum);
+    border: 1px dashed var(--plum);
+}
+
+.tm-member-side {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: none;
+}
+
+.tm-card-body .ed-rows > li:first-child .tm-member {
+    padding-top: 6px;
+}
+
+.tm-card-body .ed-rows > li:last-child .tm-member {
+    padding-bottom: 0;
+}
+
+.tm-entries {
+    background: rgba(255, 255, 255, 0.6);
+}
+
+.tm-hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    font-size: 16px;
+    color: var(--muted);
+    background: rgba(248, 240, 120, 0.2);
+    border-bottom: 1px solid var(--line);
+}
+
+.tm-chev {
+    width: 7px;
+    height: 7px;
+    margin-top: -3px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+}
+
+.tm-scroll {
+    position: relative;
+    max-height: 308px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(254, 252, 208, 0.6) var(--plum);
+}
+
+.tm-scroll::-webkit-scrollbar {
+    width: 12px;
+}
+
+.tm-scroll::-webkit-scrollbar-track {
+    background: var(--plum);
+}
+
+.tm-scroll::-webkit-scrollbar-thumb {
+    background: rgba(254, 252, 208, 0.6);
+    border: 3px solid var(--plum);
+}
+
+.tm-scroll .ed-rows {
+    padding: 4px 24px;
+}
+
+.tm-entries .ed-row {
+    padding: 14px 0;
+}
+
+@media (min-width: 640px) {
+    .tm-entries .ed-row-main {
+        flex: 1;
+    }
+
+    .tm-entries .ed-row-meta {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.tm-entries-empty {
+    display: grid;
+    justify-items: start;
+    gap: 14px;
+    padding: 16px 0;
+}
+
+.tm-entries .ed-row-title {
+    font-family: var(--tm-name-font);
+    font-weight: 400;
+    font-size: 21px;
+}
+
+.tm-foot {
+    margin: 0;
+    padding: 12px 24px;
+    font-size: 14px;
+    color: var(--muted);
+    background: rgba(248, 240, 120, 0.2);
+    border-top: 1px solid var(--line);
+}
+
+.tm-manage-note {
+    margin: 12px 0 0;
+}
+
+.tm-danger-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed rgba(59, 23, 61, 0.3);
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.ed-btn--danger {
+    color: var(--bad);
+    background: #fff;
+    border-color: var(--bad);
+}
+
+.ed-btn--danger:hover {
+    color: #fff;
+    background: var(--bad);
+    border-color: var(--bad);
+}
+
+.tm-card-title {
+    margin: 0 0 16px;
+    font-size: 20px;
+}
+
+.tm-card-title--sm {
+    margin-bottom: 4px;
+}

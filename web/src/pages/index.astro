@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Events from '../components/Events.astro';
+import Sponsors from '../components/Sponsors.astro';
+---
+
+<Base title="OJASS '27 | Eternal Epoch">
+    <Hero />
+    <Events title="Events" limit={3} all />
+    <Sponsors />
+</Base>

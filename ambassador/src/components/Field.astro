@@ -1,0 +1,12 @@
+---
+import './Field.css';
+
+// One labelled input. Anything else (required, maxlength, ...) is passed straight to the element.
+const { label, name, hint, ...attrs } = Astro.props;
+---
+
+<label class="field">
+    <span class="ed-label">{label}</span>
+    <input class="ed-input ed-input--white" name={name} {...attrs} />
+    {hint && <span class="ed-hint">{hint}</span>}
+</label>

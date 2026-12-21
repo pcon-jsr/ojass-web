@@ -11,7 +11,7 @@ from app.config import HOST_COLLEGE_NAME, HOST_EMAIL_DOMAIN, is_host_college_nam
 from app.db import get_session
 from app.deps import bearer
 from app.email import send_email
-from app.models import AuthSession, Candidate, EmailToken, SignupToken, TokenPurpose
+from app.models import Ambassador, AuthSession, Candidate, EmailToken, Referral, SignupToken, TokenPurpose
 from app.routers.me import build_me
 from app.schemas.auth import (
     EmailIn,
@@ -20,6 +20,7 @@ from app.schemas.auth import (
     MessageOut,
     ResetPasswordIn,
     SignupCompleteIn,
+    SignupStartIn,
 )
 from app.security import (
     DUMMY_HASH, hash_password, hash_token, new_token, verify_password,
@@ -54,7 +55,7 @@ async def issue_email_token(
 
 
 @router.post("/signup/start", response_model=MessageOut)
-async def signup_start(body: EmailIn, request: Request, bg: BackgroundTasks, db: AsyncSession = Depends(get_session)):
+async def signup_start(body: SignupStartIn, request: Request, bg: BackgroundTasks, db: AsyncSession = Depends(get_session)):
     """Step 1: send a link to the address. No account exists until the link is used.
 
     The answer is always the same, so this cannot be used to find out who is registered.
@@ -83,6 +84,8 @@ async def signup_start(body: EmailIn, request: Request, bg: BackgroundTasks, db:
                        expires_at=now() + timedelta(hours=settings.verify_token_hours)))
     await db.commit()
     link = f"{settings.frontend_url}/signup/complete?token={raw}"
+    if body.referral_code:  # keeps the code even if the email is opened on another device
+        link += f"&ref={body.referral_code}"
     bg.add_task(
         send_email, body.email, "Create your OJASS account",
         f"Hi,\n\nOpen this link to finish creating your OJASS account:\n{link}\n\n"
@@ -130,6 +133,13 @@ async def signup_complete(body: SignupCompleteIn, request: Request, db: AsyncSes
     if await db.scalar(select(Candidate.id).where(Candidate.email == email)):
         raise HTTPException(status_code=409, detail="This email already has an account")
 
+    ambassador_id = None
+    if body.referral_code:
+        ambassador_id = await db.scalar(select(Ambassador.id).where(
+            Ambassador.referral_code == body.referral_code, Ambassador.is_active.is_(True)))
+        if ambassador_id is None:
+            raise HTTPException(status_code=422, detail="This referral code is not valid. Check it or leave it empty.")
+
     candidate = Candidate(
         username=body.username, name=body.name, email=email, email_verified=True, gender=body.gender,
         phone=body.phone, college=college, is_nitjsr=is_nitjsr, year_of_study=body.year_of_study,
@@ -142,6 +152,8 @@ async def signup_complete(body: SignupCompleteIn, request: Request, db: AsyncSes
     except IntegrityError:  # someone took the username/email a moment ago
         await db.rollback()
         raise HTTPException(status_code=409, detail="Username or email already registered")
+    if ambassador_id is not None:
+        db.add(Referral(ambassador_id=ambassador_id, candidate_id=candidate.id))
 
     raw = new_token()
     expires = now() + timedelta(days=settings.session_days)

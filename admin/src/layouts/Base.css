@@ -1,0 +1,22 @@
+.admin-shell {
+    margin: 0;
+    padding: 0;
+}
+
+#app:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.body-wrap {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    min-height: 0;
+}
+
+#boot {
+    padding: 24px;
+    color: var(--muted);
+}

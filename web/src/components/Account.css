@@ -1,0 +1,15 @@
+/* the header sits right above the tabs, which draw the line */
+.ed .acct-head {
+    margin-bottom: 8px;
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.ed .acct-head h1 {
+    margin-bottom: 4px;
+}
+
+
+.acct-who > div {
+    min-width: 0;
+}

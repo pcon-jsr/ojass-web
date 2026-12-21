@@ -1,0 +1,2 @@
+/* inner pages leave room for the floating navbar; the home hero goes under it */
+.page { min-height: 70vh; }

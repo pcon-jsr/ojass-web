@@ -1,0 +1,355 @@
+
+/* Footer: dark base with a warm glow rising from the bottom, link columns, and a
+   big particle "Eternal Epoch" wordmark. Link columns become an accordion on phones. */
+
+.footer {
+    position: relative;
+    overflow: hidden;
+    color: var(--pale);
+    background:
+            radial-gradient(
+                    65% 55% at 50% 118%,
+                    color-mix(in srgb, var(--footer-glow) 50%, transparent) 0%,
+                    color-mix(in srgb, var(--footer-glow) 18%, transparent) 45%,
+                    transparent 75%
+            ),
+            linear-gradient(
+                    180deg,
+                    var(--footer-bg) 0%,
+                    color-mix(in srgb, var(--footer-bg) 80%, var(--ink)) 100%
+            );
+    background-color: var(--footer-bg);
+    font: 15px/1.6 var(--font-ui);
+    border-top: 4px solid var(--yellow);
+}
+
+.footer a {
+    color: inherit;
+    text-decoration: none;
+}
+
+
+/* ---------- Top: intro (left) + link columns (right) ---------- */
+
+.f-top {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) 2fr;
+    grid-template-areas:
+        'intro links'
+        'legal links';
+    grid-template-rows: auto 1fr;
+    gap: 32px clamp(32px, 6vw, 96px);
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: clamp(48px, 6vw, 84px) clamp(20px, 5vw, 72px) clamp(32px, 4vw, 56px);
+}
+
+.f-intro {
+    grid-area: intro;
+}
+
+.f-links {
+    grid-area: links;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+}
+
+.f-legal {
+    grid-area: legal;
+    align-self: end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 0;
+    font-size: 15px;
+}
+
+.f-legal span {
+    opacity: .7;
+}
+
+.f-legal a {
+    opacity: .9;
+}
+
+.f-legal a:hover {
+    color: var(--yellow);
+}
+
+
+/* ---------- Brand and social links ---------- */
+
+.f-brand {
+    display: inline-block;
+    font: 400 clamp(34px, 3.6vw, 50px)/1.05 var(--font-display);
+    letter-spacing: .03em;
+    color: var(--yellow);
+}
+
+.f-brand em {
+    font-style: normal;
+    color: var(--coral);
+}
+
+/*.f-loop {*/
+/*    margin: 8px 0 24px;*/
+/*    font-size: clamp(17px, 1.5vw, 21px);*/
+/*    opacity: .92;*/
+/*}*/
+
+.f-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.f-social a {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    transition: background .2s, color .2s, transform .2s;
+}
+
+.f-social a:hover {
+    color: var(--brand);
+    background: var(--pale);
+    transform: translateY(-2px);
+}
+
+
+/* ---------- Link sections ---------- */
+
+.f-sec h2 {
+    margin: 0 0 22px;
+    font: inherit;
+}
+
+.f-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0;
+    color: var(--pale);
+    background: none;
+    border: 0;
+    text-align: left;
+    cursor: default;
+    pointer-events: none; /* Only clickable in accordion (phone) mode */
+    font: 400 22px/1 var(--font-display);
+    letter-spacing: .02em;
+    text-transform: none;
+}
+
+.f-plus {
+    display: none;
+}
+
+.f-sec ul {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.f-sec li a,
+.f-sec address {
+    font: 400 19px/1.5 var(--font-display);
+    letter-spacing: .02em;
+    text-transform: none;
+    font-style: normal;
+}
+
+.f-sec address {
+    opacity: .85;
+    line-height: 1.7;
+}
+
+.f-loop {
+    margin: 8px 0 24px;
+    font: 400 clamp(20px, 1.8vw, 24px)/1.2 var(--font-display);
+    letter-spacing: .02em;
+    opacity: .92;
+}
+
+.f-sec li a {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 3px;
+}
+
+.f-sec li a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    background: var(--yellow);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform .32s cubic-bezier(.65, 0, .35, 1);
+}
+
+.f-sec li a:hover {
+    color: var(--yellow);
+}
+
+.f-sec li a:hover::after,
+.f-sec li a:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left;
+}
+
+
+/* ---------- Wordmark ---------- */
+
+.f-mark {
+    padding: 0 clamp(8px, 2vw, 32px) 0;   /* no bottom padding */
+}
+
+#footer-mark {
+    display: block;
+    width: 100%;
+    height: auto;
+    opacity: .4;                  /* transparency: raise or lower to taste */
+    transform: translateY(20%);    /* pushes it down; the footer's overflow:hidden crops any overshoot */
+}
+
+
+/* ---------- Tablet ---------- */
+
+@media (max-width: 1000px) {
+    .f-top {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            'intro'
+            'links'
+            'legal';
+        grid-template-rows: auto;
+    }
+}
+
+
+/* ---------- Phone: accordion ---------- */
+
+@media (max-width: 760px) {
+    .f-top {
+        gap: 28px;
+        padding-top: 44px;
+    }
+
+    .f-links {
+        grid-template-columns: 1fr;
+        gap: 0;
+        border-top: 1px solid rgba(255, 251, 208, .16);
+    }
+
+    .f-sec {
+        border-bottom: 1px solid rgba(255, 251, 208, .16);
+    }
+
+    .f-sec h2 {
+        margin: 0;
+    }
+
+    .footer.is-acc .f-btn {
+        padding: 22px 0;
+        font-size: 22px;     /* was 18px */
+        cursor: pointer;
+        pointer-events: auto;
+    }
+
+    .footer.is-acc .f-plus {
+        display: block;
+        position: relative;
+        width: 16px;
+        height: 16px;
+        flex: none;
+    }
+
+    .f-plus::before,
+    .f-plus::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 1.5px;
+        margin-top: -.75px;
+        background: var(--pale);
+        transition: transform .25s;
+    }
+
+    .f-plus::after {
+        transform: rotate(90deg);
+    }
+
+    .f-sec.open .f-plus::after {
+        transform: rotate(0);
+    }
+
+    .footer.is-acc .f-body {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows .3s ease;
+
+    }
+
+    .footer.is-acc .f-sec.open .f-body {
+        grid-template-rows: 1fr;
+    }
+
+    .footer.is-acc .f-body > * {
+        min-height: 0;
+        overflow: hidden;
+        visibility: hidden;
+        transition: visibility 0s .3s;
+    }
+
+    .footer.is-acc .f-sec.open .f-body > * {
+        visibility: visible;
+        transition-delay: 0s;
+    }
+
+    .f-sec ul {
+        gap: 14px;
+    }
+
+    .f-sec li:last-child {
+        margin-bottom: 22px;     /* spacing lives inside the clipped box, so it collapses to 0 */
+    }
+
+    .f-sec address {
+        display: block;
+    }
+
+    .f-sec address::after {
+        content: '';
+        display: block;
+        height: 22px;
+    }
+
+    .f-sec li a::after {
+        display: none;
+    }
+}
+
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .f-body,
+    .f-plus::before,
+    .f-plus::after,
+    .f-sec li a::after {
+        transition: none !important;
+    }
+}

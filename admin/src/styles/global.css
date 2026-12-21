@@ -1,0 +1,359 @@
+/* OJASS '27 admin: flat, square, compact. Tokens first, then base elements. */
+:root {
+    color-scheme: light;
+
+    /* surfaces and text */
+    --bg: #f3f4f6;
+    --surface: #fff;
+    --surface-alt: #f9fafb;
+    --text: #111827;
+    --text-soft: #374151;
+    --muted: #6b7280;
+
+    /* lines */
+    --border: #d1d5db;
+    --border-soft: #e5e7eb;
+    --border-strong: #cbd5e1;
+
+    /* accent */
+    --primary: #1e40af;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --ring: rgba(30, 64, 175, 0.25);
+
+    /* status colours */
+    --ok: #15803d;
+    --ok-soft: #f0fdf4;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --bad: #b91c1c;
+    --bad-soft: #fef2f2;
+    --info: #1e40af;
+    --info-soft: #eff6ff;
+    --neutral: #4b5563;
+    --neutral-soft: #f3f4f6;
+
+    --radius: 0;
+    --radius-sm: 0;
+    --shadow: none;
+    --shadow-lg: none;
+
+    --topbar-h: 46px;
+    --sidebar-w: 210px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    font: 13px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin: 0;
+}
+
+h1 {
+    font-size: 20px;
+    line-height: 1.25;
+    font-weight: 700;
+}
+
+h2 {
+    font-size: 13px;
+    line-height: 1.3;
+    font-weight: 700;
+}
+
+h3 {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+a {
+    color: var(--primary);
+    text-underline-offset: 2px;
+}
+
+a:hover {
+    color: var(--primary-hover);
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.mono {
+    font-family: var(--mono);
+    font-size: 12px;
+}
+
+.tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+.text-green {
+    color: var(--ok);
+    font-weight: 600;
+}
+
+.text-warn {
+    color: var(--warn);
+    font-weight: 600;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+/* ---------- buttons ---------- */
+button {
+    min-height: 30px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+    border: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--surface);
+    color: var(--text-soft);
+    cursor: pointer;
+    transition: background-color 0.1s, border-color 0.1s;
+}
+
+button:hover:not(:disabled) {
+    background: var(--bg);
+    color: var(--text);
+}
+
+button:disabled {
+    color: #9ca3af;
+    background: var(--surface-alt);
+    cursor: not-allowed;
+}
+
+button.primary {
+    color: #fff;
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+button.primary:hover:not(:disabled) {
+    color: #fff;
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+}
+
+button.primary:disabled {
+    color: #fff;
+    background: var(--primary);
+    border-color: var(--primary);
+    opacity: 0.5;
+}
+
+button.danger {
+    color: var(--bad);
+    border-color: var(--bad);
+    background: var(--surface);
+}
+
+button.danger:hover:not(:disabled) {
+    color: #991b1b;
+    background: var(--bad-soft);
+}
+
+button[aria-busy='true'] {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+/* ---------- form controls ---------- */
+input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']),
+select,
+textarea {
+    min-height: 32px;
+    max-width: 100%;
+    padding: 5px 8px;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 0;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9ca3af;
+}
+
+input:focus:not([type='checkbox']):not([type='radio']),
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary);
+}
+
+:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+    button {
+        min-height: 36px;
+    }
+
+    input:not([type='checkbox']):not([type='radio']):not([type='file']),
+    select {
+        min-height: 38px;
+        font-size: 16px; /* stops iOS zooming into the field */
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
+
+/* ---------- toasts (scripts/toast.js) ---------- */
+#toasts {
+    position: fixed;
+    z-index: 2000; /* above the camera scanner */
+    top: 58px;
+    right: 16px;
+    display: grid;
+    gap: 10px;
+    width: min(420px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+.toast {
+    --tone: var(--info);
+    --tone-soft: var(--info-soft);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 12px 12px 14px;
+    color: var(--text);
+    background: var(--tone-soft);
+    border: 2px solid var(--tone);
+    border-radius: var(--radius);
+    pointer-events: auto;
+    animation: toast-in 0.2s ease-out;
+}
+
+.toast.leaving {
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 0.18s, transform 0.18s;
+}
+
+.toast-success {
+    --tone: var(--ok);
+    --tone-soft: var(--ok-soft);
+}
+
+.toast-info {
+    --tone: var(--info);
+    --tone-soft: var(--info-soft);
+}
+
+.toast-warning {
+    --tone: #d99a00;
+    --tone-soft: var(--warn-soft);
+}
+
+.toast-error {
+    --tone: var(--bad);
+    --tone-soft: var(--bad-soft);
+}
+
+.toast-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    background: var(--tone);
+    border-radius: 50%;
+}
+
+.toast-text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+}
+
+.toast-text strong {
+    font-size: 14px;
+    line-height: 1.3;
+}
+
+.toast-text span {
+    color: var(--text-soft);
+    overflow-wrap: anywhere;
+}
+
+button.toast-close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+}
+
+button.toast-close:hover:not(:disabled) {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.6);
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+}
+
+@media (max-width: 600px) {
+    #toasts {
+        top: 54px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast {
+        animation: none;
+    }
+}

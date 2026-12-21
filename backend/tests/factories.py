@@ -1,15 +1,14 @@
 """Build test data directly in the database (fast; no signup emails, no password hashing per user)."""
 from dataclasses import dataclass
-from datetime import timedelta
 
 from sqlalchemy import text, update
 
 from app.config import settings
 from app.db import SessionLocal
 from app.models import (
-    AuthSession, Candidate, Event, EventCoordinator, EventCategory, EventPrize, EventStatus, Gender,
-    MemberStatus, Payment, PaymentStatus, PointsLedger, Registration, RegistrationMember,
-    RegistrationStatus, Staff, StaffRole, StaffSession, Team, TeamMember,
+    Ambassador, AuthSession, Candidate, Event, EventCoordinator, EventStatus, Gender,
+    MemberStatus, Payment, PaymentStatus, Registration, RegistrationMember,
+    Referral, RegistrationStatus, Staff, StaffRole, StaffSession, Team, TeamMember,
 )
 from app.security import hash_token, new_token
 from tests.util import HOST_COLLEGE, when
@@ -71,7 +70,7 @@ class Factory:
 
     # ---------- people ----------
     async def candidate(self, username=None, *, email=None, college="XYZ College", is_nitjsr=False,
-                        paid=False, verified=True, active=True, gender=Gender.M, phone=None) -> Actor:
+                        paid=False, verified=True, active=True, gender=Gender.M, phone=None, avatar=True) -> Actor:
         username = username or f"user{self._n()}"
         email = email or (f"{username}@nitjsr.ac.in" if is_nitjsr else f"{username}@gmail.com")
         async with SessionLocal() as db:
@@ -79,6 +78,7 @@ class Factory:
                 username=username, name=username.replace("_", " ").title(), gender=gender, email=email,
                 email_verified=verified, phone=phone, password_hash=self.pw_hash,
                 college=HOST_COLLEGE if is_nitjsr else college, is_nitjsr=is_nitjsr, is_active=active,
+                avatar_file="seed-avatar.jpg" if avatar else None,
             )
             db.add(c)
             await db.flush()
@@ -117,23 +117,33 @@ class Factory:
             await db.commit()
             return Actor(s.id, username, token)
 
+    # ---------- campus ambassadors ----------
+    async def ambassador(self, who: Actor, code="OJ27-TEST01", *, commission=None, active=True) -> int:
+        async with SessionLocal() as db:
+            a = Ambassador(candidate_id=who.id, referral_code=code, commission_paise=commission, is_active=active)
+            db.add(a)
+            await db.commit()
+            return a.id
+
+    async def refer(self, ambassador_id: int, who: Actor) -> None:
+        async with SessionLocal() as db:
+            db.add(Referral(ambassador_id=ambassador_id, candidate_id=who.id))
+            await db.commit()
+
     # ---------- events ----------
     async def event(self, slug=None, *, team=False, size=(2, 3), status=EventStatus.OPEN, max_participants=None,
-                    deadline=None, prizes=((1, 100), (2, 60), (3, 30)), coordinators=(),
-                    category=EventCategory.TECHNICAL) -> EventRef:
+                    coordinators=(),
+                    category="RoboRealm", banner="banner.png") -> EventRef:
         slug = slug or f"event-{self._n()}"
         async with SessionLocal() as db:
             e = Event(
                 slug=slug, name=slug.replace("-", " ").title(), category=category, description="", venue="Hall",
-                start_at=when(days=10), end_at=when(days=10, hours=4),
-                registration_deadline=deadline or when(days=9), is_team_event=team,
+                banner_file=banner, is_team_event=team,
                 team_size_min=size[0] if team else None, team_size_max=size[1] if team else None,
                 max_participants=max_participants, status=status, results_published=False,
             )
             db.add(e)
             await db.flush()
-            for pos, pts in prizes:
-                db.add(EventPrize(event_id=e.id, position=pos, points=pts))
             for staff_id in coordinators:
                 db.add(EventCoordinator(event_id=e.id, staff_id=staff_id))
             await db.commit()
@@ -176,11 +186,6 @@ class Factory:
                 db.add(RegistrationMember(registration_id=r.id, candidate_id=m.id, event_id=event.id))
             await db.commit()
             return r.id
-
-    async def points(self, candidate: Actor, event: EventRef, points: int, reason="test") -> None:
-        async with SessionLocal() as db:
-            db.add(PointsLedger(candidate_id=candidate.id, event_id=event.id, points=points, reason=reason))
-            await db.commit()
 
     # ---------- misc ----------
     async def age_pending_payments(self, hours=2) -> None:

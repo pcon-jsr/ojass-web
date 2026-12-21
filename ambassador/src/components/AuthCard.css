@@ -1,0 +1,8 @@
+.auth { display: flex; justify-content: center; padding: 2vh 0 24px; }
+.auth-card { width: min(100%, 520px); padding: clamp(24px, 4vw, 36px); }
+.auth-card h1 { margin: 0 0 8px; }
+.auth-lead { margin-bottom: 8px; }
+.auth-form { display: grid; gap: 16px; margin-top: 20px; }
+.auth-form .ed-btn { justify-self: start; }
+.auth-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+.auth-links a { color: var(--plum); text-underline-offset: 3px; }

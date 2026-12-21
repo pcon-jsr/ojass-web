@@ -1,0 +1,87 @@
+# DOMAIN and HSTS_VALUE are set in the compose files.
+
+# Browser caching for the static sites.
+#  - /_astro/* has a hash in every file name (a new build = a new name), so it can be cached "forever"
+#  - fonts and images keep their names, so a month; HTML is always revalidated (cheap: Caddy sends ETags)
+(static_cache) {
+	header Cache-Control "no-cache"
+	@hashed path /_astro/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	@assets path /fonts/* /favicon.svg /ticket-hero.jpg
+	header @assets Cache-Control "public, max-age=2592000"
+}
+
+# shared by every site (public website, admin panel, ambassador dashboard)
+(common) {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "{$HSTS_VALUE}"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		-Server
+	}
+
+	# /api/auth/login  ->  api:8000/auth/login
+	handle_path /api/* {
+		request_body {
+			max_size 52MB
+		}
+		header Cache-Control no-store
+		# the public lists change rarely: let browsers and proxies reuse them briefly (counts stay fresh enough)
+		@public_lists {
+			method GET
+			path /events /sponsors
+		}
+		header @public_lists Cache-Control "public, max-age=30, stale-while-revalidate=60"
+		reverse_proxy api:8000
+	}
+
+	# uploaded rulebooks and logos, served as inert files
+	handle_path /files/* {
+		header Content-Security-Policy "default-src 'none'; sandbox"
+		root * /srv/uploads
+		# every upload gets a new random file name, so a cached copy can never go stale
+		header Cache-Control "public, max-age=2592000, immutable"
+		file_server
+	}
+}
+
+# public domain: API and files (email links and file URLs use this)
+{$DOMAIN} {
+	import common
+	header Referrer-Policy strict-origin-when-cross-origin
+
+	# public website. /events/<slug> is one page that reads the slug from the URL
+	handle {
+		root * /srv/web
+		import static_cache
+		@event path_regexp ^/events/[^/]+/?$
+		rewrite @event /event/index.html
+		file_server
+	}
+}
+
+# admin panel
+admin.{$DOMAIN} {
+	import common
+	header Referrer-Policy no-referrer
+
+	handle {
+		root * /srv/admin
+		import static_cache
+		file_server
+	}
+}
+
+# campus ambassador dashboard (same /api and /files as the other sites, so no CORS is needed)
+ambassador.{$DOMAIN} {
+	import common
+	header Referrer-Policy no-referrer
+
+	handle {
+		root * /srv/ambassador
+		import static_cache
+		file_server
+	}
+}

@@ -1,0 +1,19 @@
+---
+import './Login.css';
+import './Form.css';
+---
+
+<section id="login" class="login" hidden>
+    <h1>OJASS '27 Admin</h1>
+    <form id="login-form" class="admin-form login-form">
+        <label class="form-field">
+            Username
+            <input name="identifier" required maxlength="254" autocomplete="username" />
+        </label>
+        <label class="form-field">
+            Password
+            <input name="password" type="password" required maxlength="128" autocomplete="current-password" />
+        </label>
+        <button class="primary" type="submit">Sign in</button>
+    </form>
+</section>

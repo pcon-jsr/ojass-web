@@ -1,0 +1,18 @@
+---
+import './Sponsors.css';
+
+// Sliding logos. Fetched in the browser from /api/sponsors; the whole section stays hidden if there are none.
+const { title = 'Our sponsors' } = Astro.props;
+---
+
+<section class="sponsors" hidden>
+    <h2>{title}</h2>
+    <div class="sponsors-marquee">
+        <div class="sponsors-track"></div>
+    </div>
+    <p class="sponsors-all"><a class="btn ghost" href="/sponsors">See all sponsors</a></p>
+</section>
+
+<script>
+    import '../scripts/sponsors.js';
+</script>

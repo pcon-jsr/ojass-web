@@ -1,0 +1,620 @@
+.ed,
+.ed-scope {
+    --plum: #3B173D;
+    --plum-hover: #522255;
+    --cream: #FEFCD0;
+    --tint: #F6F3C4;
+    --yellow: #F8F078;
+    --rose: #E88FA2;
+    --ok: #146C43;
+    --bad: #9B2C2C;
+    --muted: rgba(59, 23, 61, 0.68);
+    --faint: rgba(59, 23, 61, 0.6);
+    --line: rgba(59, 23, 61, 0.16);
+    --line-strong: rgba(59, 23, 61, 0.3);
+}
+
+.ed-scope {
+    font-family: var(--font-ui);
+    color: var(--plum);
+}
+
+.ed {
+    max-width: 1024px;
+    margin: 0 auto;
+    padding: clamp(112px, 17vh, 160px) 16px 96px;
+    font: 400 17px/1.55 var(--font-ui);
+    color: var(--plum);
+}
+
+/* wider page for the poster grid (about the width of the navbar) */
+.ed.ed--wide {
+    max-width: 1200px;
+}
+
+@media (min-width: 640px) {
+    .ed {
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+}
+
+.ed *,
+.ed *::before,
+.ed *::after {
+    border-radius: 0;
+}
+
+.ed h1,
+.ed h2,
+.ed h3 {
+    font-family: var(--font-display);
+    font-weight: 400; /* Ngetic ships one weight; bold would be faked */
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    color: var(--plum);
+}
+
+.ed h1 {
+    font-size: clamp(36px, 6vw, 48px);
+    font-weight: 400;
+}
+
+:where(.ed) a {
+    color: inherit; /* zero specificity, so buttons and links below can set their own colour */
+}
+
+.ed ::selection {
+    background: var(--yellow);
+    color: var(--plum);
+}
+
+.ed :focus-visible {
+    outline: 2px solid var(--plum);
+    outline-offset: 2px;
+}
+
+.ed [hidden] {
+    display: none !important;
+}
+
+/* ---------- page header ---------- */
+.ed-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 24px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--line-strong);
+}
+
+.ed-head h1 {
+    margin: 0 0 4px;
+}
+
+.ed-sub {
+    margin: 0;
+    font-size: 16px;
+    color: var(--muted);
+}
+
+.ed-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ---------- buttons ---------- */
+.ed-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 16px;
+    font: 500 14px/1.2 var(--font-ui);
+    color: var(--cream);
+    background: var(--plum);
+    border: 1px solid var(--plum);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.ed-btn:hover {
+    background: var(--plum-hover);
+    border-color: var(--plum-hover);
+    color: var(--cream);
+}
+
+.ed-btn--line {
+    color: var(--plum);
+    background: #fff;
+}
+
+.ed-btn--line:hover {
+    color: var(--cream);
+    background: var(--plum);
+    border-color: var(--plum);
+}
+
+.ed-btn--ghost {
+    color: var(--plum);
+    background: transparent;
+    border-color: var(--line-strong);
+}
+
+.ed-btn--ghost:hover {
+    color: var(--plum);
+    background: rgba(59, 23, 61, 0.06);
+    border-color: var(--line-strong);
+}
+
+.ed-btn--lg {
+    padding: 11px 20px;
+    font-size: 16px;
+}
+
+.ed-btn--block {
+    width: 100%;
+}
+
+.ed-btn:disabled,
+.ed-btn[aria-busy='true'] {
+    opacity: 0.55;
+    cursor: default;
+    pointer-events: none;
+}
+
+.ed-linkbtn {
+    padding: 0;
+    font: inherit;
+    font-size: 14px;
+    color: var(--bad);
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+}
+
+.ed-linkbtn:hover {
+    opacity: 0.7;
+}
+
+/* ---------- tags ---------- */
+.ed-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    font: 600 12px/1.2 var(--font-ui);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--ok);
+    white-space: nowrap;
+}
+
+.ed-tag--yellow {
+    color: var(--plum);
+    background: var(--yellow);
+    border: 1px solid rgba(59, 23, 61, 0.25);
+    padding: 2px 8px;
+    font-size: 11px;
+}
+
+.ed-tag--warn {
+    background: #8a5a00;
+}
+
+.ed-tag--bad {
+    background: var(--bad);
+}
+
+/* ---------- cards ---------- */
+.ed-card {
+    background: #fff;
+    border: 1px solid rgba(59, 23, 61, 0.2);
+}
+
+.ed-card--tint {
+    background: var(--tint);
+    border-color: rgba(59, 23, 61, 0.25);
+}
+
+.ed-card--dashed {
+    background: transparent;
+    border: 1px dashed rgba(59, 23, 61, 0.35);
+}
+
+.ed-pad {
+    padding: 24px;
+}
+
+.ed-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding-bottom: 12px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(59, 23, 61, 0.15);
+}
+
+.ed-card--tint .ed-card-head {
+    border-bottom-color: rgba(59, 23, 61, 0.2);
+}
+
+.ed-card-head h2 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.ed-band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    padding: 12px 24px;
+    background: var(--yellow);
+    border-bottom: 1px solid rgba(59, 23, 61, 0.2);
+}
+
+.ed-band h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.ed-band .count {
+    padding: 2px 10px;
+    font-size: 14px;
+    font-weight: 600;
+    background: #fff;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px !important;
+}
+
+.ed-small-title {
+    margin: 0 0 16px;
+    font-size: 20px;
+}
+
+.ed-note {
+    margin: 0;
+    font-size: 16px;
+    color: var(--faint);
+}
+
+.ed-note a {
+    text-underline-offset: 3px;
+}
+
+/* two-column page body */
+.ed-grid {
+    display: grid;
+    gap: 32px;
+}
+
+.ed-col {
+    display: grid;
+    gap: 24px;
+    align-content: start;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 860px) {
+    .ed-grid {
+        grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+        align-items: start;
+    }
+}
+
+/* ---------- tabs ---------- */
+.ed-tabs {
+    display: flex;
+    gap: 28px;
+    margin: 0 0 32px;
+    border-bottom: 1px solid var(--line-strong);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.ed-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.ed-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    margin-bottom: -1px;
+    padding: 14px 0 13px;
+    font: 500 16px/1.2 var(--font-ui);
+    color: var(--muted);
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.ed-tab:hover {
+    color: var(--plum);
+}
+
+.ed-tab[aria-selected='true'] {
+    color: var(--plum);
+    font-weight: 600;
+    border-bottom-color: var(--plum);
+}
+
+.ed-tab-badge {
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--plum);
+    background: #fff;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px !important;
+}
+
+/* ---------- breadcrumb above a page title ---------- */
+.ed-crumb {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.ed-crumb span + span::before {
+    content: '/';
+    margin: 0 8px;
+}
+
+/* ---------- list rows ---------- */
+.ed-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ed-rows > li {
+    border-top: 1px solid rgba(59, 23, 61, 0.12);
+}
+
+.ed-rows > li:first-child {
+    border-top: 0;
+}
+
+.ed-card--tint .ed-rows > li {
+    border-top-color: rgba(59, 23, 61, 0.15);
+}
+
+.ed-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 0;
+}
+
+@media (min-width: 640px) {
+    .ed-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+}
+
+.ed-row-main {
+    min-width: 0;
+}
+
+.ed-row-side {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    flex: none;
+}
+
+.ed-row-title {
+    padding: 0;
+    font: 500 18px/1.35 var(--font-ui);
+    color: var(--plum);
+    background: none;
+    border: 0;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.ed-row-title:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ed-row-meta {
+    margin: 2px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.ed-why {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--bad);
+}
+
+.ed-rows--compact .ed-row {
+    padding: 12px 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* label / value facts */
+.ed-facts {
+    margin: 0;
+}
+
+.ed-facts > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px solid rgba(59, 23, 61, 0.15);
+    font-size: 16px;
+}
+
+.ed-facts > div:first-child {
+    border-top: 0;
+}
+
+.ed-facts dt {
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint);
+}
+
+.ed-facts dd {
+    margin: 0;
+    font-weight: 500;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- forms ---------- */
+.ed-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.ed-input {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 12px;
+    font: 400 17px/1.4 var(--font-ui);
+    color: var(--plum);
+    background: transparent;
+    border: 1px solid rgba(59, 23, 61, 0.35);
+}
+
+.ed-input::placeholder {
+    color: rgba(59, 23, 61, 0.42);
+}
+
+.ed-input:focus {
+    outline: none;
+    border-color: var(--plum);
+    box-shadow: 0 0 0 1px var(--plum);
+}
+
+.ed-input--white {
+    background: #fff;
+}
+
+textarea.ed-input {
+    resize: vertical;
+}
+
+select.ed-input {
+    background: var(--cream);
+}
+
+.ed-inline {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+}
+
+.ed-inline .ed-input {
+    flex: 1;
+}
+
+.ed-hint {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--faint);
+}
+
+/* inline status line used by the avatar picker and payment (long messages that should stay put) */
+.ed .form-status {
+    margin: 0;
+    padding: 8px 12px;
+    font-size: 15px;
+    color: var(--plum);
+    background: rgba(248, 240, 120, 0.45);
+    border-left: 3px solid var(--plum);
+}
+
+.ed .form-status.bad {
+    color: var(--bad);
+    background: rgba(155, 44, 44, 0.08);
+    border-color: var(--bad);
+}
+
+.ed .form-status.warn {
+    color: #6b4500;
+    background: rgba(138, 90, 0, 0.1);
+    border-color: #8a5a00;
+}
+
+/* ---------- avatars ---------- */
+.ed-avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    font: 600 12px/1 var(--font-ui);
+    color: var(--cream);
+    background: var(--plum);
+    border-radius: 999px !important;
+}
+
+/* ---------- loading and empty ---------- */
+.ed-empty {
+    padding: 32px 0;
+    text-align: center;
+    font-size: 16px;
+    color: var(--muted);
+}
+
+.ed-skeleton {
+    height: 14px;
+    margin: 14px 0;
+    background: linear-gradient(
+            90deg,
+            rgba(59, 23, 61, 0.07),
+            rgba(59, 23, 61, 0.14),
+            rgba(59, 23, 61, 0.07)
+    );
+    background-size: 200% 100%;
+    animation: ed-shimmer 1.2s linear infinite;
+}
+
+@keyframes ed-shimmer {
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ed-skeleton {
+        animation: none;
+    }
+}

@@ -1,0 +1,9 @@
+---
+// Served for every /events/<slug> (see Caddyfile). The slug is read in scripts/event.js.
+import Base from '../../layouts/Base.astro';
+import EventDetail from '../../components/EventDetail.astro';
+---
+
+<Base title="Event | OJASS '27">
+    <EventDetail />
+</Base>

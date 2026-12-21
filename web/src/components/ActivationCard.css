@@ -1,0 +1,170 @@
+.act-body {
+    display: grid;
+    gap: 14px;
+}
+
+.act-body > * {
+    margin: 0;
+}
+
+.act-body p {
+    font-size: 16px;
+}
+
+.act-label {
+    font-size: 14px;
+    color: rgba(59, 23, 61, 0.7);
+}
+
+.act-body .act-id {   /* .act-body p sets 16px, so this needs the same weight of selector */
+    padding: 18px 16px;
+    font: 400 clamp(32px, 7vw, 46px)/1.15 var(--font-display);
+    letter-spacing: 0.06em;
+    -webkit-text-stroke: 1.4px currentColor;   /* Ngetic has a single weight: the outline makes it bolder */
+    text-align: center;
+    color: var(--plum);
+    background: var(--yellow);
+    border: 2px solid var(--plum);
+    user-select: all;
+}
+
+.act-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* ---------- the two activation steps ---------- */
+.act-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.act-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--faint);
+}
+
+.act-step-n {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    font-size: 14px;
+    border: 1px solid currentColor;
+    border-radius: 999px !important;
+}
+
+.act-step.now {
+    color: var(--plum);
+}
+
+.act-step.now .act-step-n {
+    background: var(--yellow);
+    border-color: var(--plum);
+}
+
+.act-step.done {
+    color: var(--ok);
+}
+
+.act-body details {
+    font-size: 16px;
+}
+
+.act-body summary {
+    cursor: pointer;
+    font-size: 15px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.act-body details[open] summary {
+    margin-bottom: 14px;
+}
+
+/* ---------- profile picture picker ---------- */
+.avatar-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 20px;
+    align-items: flex-start;
+}
+
+.avatar-form input[type='file'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.avatar-form input[type='file']:focus-visible + .avatar-choose {
+    outline: 2px solid var(--plum);
+    outline-offset: 2px;
+}
+
+.avatar-preview {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 128px;
+    height: 128px;
+    font-size: 14px;
+    color: var(--faint);
+    background: var(--cream);
+    border: 1px solid rgba(59, 23, 61, 0.3);
+    overflow: hidden;
+}
+
+.avatar-preview img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-side {
+    display: grid;
+    flex: 1 1 200px;
+    gap: 10px;
+    justify-items: start;
+    min-width: 0;
+}
+
+.avatar-side > * {
+    margin: 0;
+}
+
+.avatar-rule {
+    font-weight: 600;
+}
+
+.avatar-confirm {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.avatar-confirm input {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    accent-color: var(--plum);
+}
+
+.avatar-side .muted {
+    font-size: 14px;
+    color: var(--muted);
+}

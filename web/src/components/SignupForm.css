@@ -1,0 +1,2 @@
+/* the sections and rows themselves are shared: see AuthCard.css */
+.auth-form .btn { justify-self: stretch; }

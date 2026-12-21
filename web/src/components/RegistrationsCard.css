@@ -1,0 +1,18 @@
+.acct-reg-empty {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+}
+
+.acct-reg-empty p {
+    margin: 0;
+    font-size: 16px;
+}
+
+.ed-rows > li.acct-reg:first-child .ed-row {
+    padding-top: 0;
+}
+
+.ed-rows > li.acct-reg:last-child .ed-row {
+    padding-bottom: 0;
+}

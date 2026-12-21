@@ -1,0 +1,11 @@
+.toggle { min-width: 0; margin: 0; padding: 0; border: 0; }
+.toggle legend { margin-bottom: 6px; padding: 0; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+
+.toggle-group { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 2px solid var(--ink); }
+.toggle-option { position: relative; cursor: pointer; }
+.toggle-option + .toggle-option { border-left: 2px solid var(--ink); }
+.toggle-option input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.toggle-option span { display: block; padding: 10px 8px; text-align: center; font-weight: 600; background: var(--surface); transition: background-color .12s, color .12s; }
+.toggle-option:hover span { background: var(--yellow); }
+.toggle-option input:checked + span { color: var(--yellow); background: var(--ink); }
+.toggle-option input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: -3px; }

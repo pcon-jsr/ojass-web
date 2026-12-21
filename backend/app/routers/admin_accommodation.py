@@ -18,8 +18,8 @@ from app.utils.text import like_escape
 
 router = APIRouter(tags=["admin-accommodation"])
 
-WRITE = require_roles(StaffRole.SUPERADMIN, StaffRole.DESK_VOLUNTEER)
-READ = require_roles(StaffRole.SUPERADMIN, StaffRole.DESK_VOLUNTEER, StaffRole.VIEWER)
+WRITE = require_roles(StaffRole.SUPERADMIN)
+READ = require_roles(StaffRole.SUPERADMIN, StaffRole.VIEWER)
 
 
 def to_row(c: Candidate, a: Accommodation | None) -> AccommodationRow:

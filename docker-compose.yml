@@ -1,9 +1,11 @@
+# Production:  docker compose up -d --build
+# Development: docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+# See README.md.
 
 services:
   db:
     image: postgres:16
-    env_file:
-      - .env
+    env_file: .env
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -14,10 +16,14 @@ services:
       start_period: 10s
     restart: unless-stopped
 
+  # the API creates the database tables and the first admin on every start (backend/docker-entrypoint.sh)
   api:
     build: ./backend
-    env_file:
-      - .env
+    env_file: .env
+    environment:
+      ENV: prod
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      UPLOAD_DIR: /data/uploads
     volumes:
       - uploads:/data/uploads
     depends_on:
@@ -29,6 +35,41 @@ services:
       timeout: 5s
       retries: 5
       start_period: 40s
+    restart: unless-stopped
+
+  # settles payments that were paid but never confirmed (browser closed, missed webhook); every 10 minutes
+  reconcile:
+    build: ./backend
+    env_file: .env
+    environment:
+      ENV: prod
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    entrypoint: []
+    command: python -m app.reconcile --loop
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # the only public entry point: HTTPS, website, admin panel, /api and /files
+  caddy:
+    build:
+      context: .
+      dockerfile: caddy.Dockerfile   # builds ./web and ./admin into the Caddy image
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+      HSTS_VALUE: ${HSTS_VALUE:-max-age=31536000}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - uploads:/srv/uploads:ro
+      - caddy_data:/data   # TLS certificates
+    depends_on:
+      api:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

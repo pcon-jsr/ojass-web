@@ -1,0 +1,17 @@
+---
+import './Hero.css';
+---
+
+<section class="hero" id="hero">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <canvas id="title-fx" role="img" aria-label="Eternal Epoch, OJASS 2k27"></canvas>
+    <h1 class="sr">Eternal Epoch</h1>
+</section>
+
+<script>
+    // Loaded after the first paint, so the hero's code never delays the page showing up.
+    // Until it starts, Hero.css shows a plain gradient.
+    const hero = document.getElementById('hero');
+    const start = () => import('../scripts/hero/index.js').then((m) => m.startHero(hero));
+    requestAnimationFrame(() => setTimeout(start, 0));
+</script>

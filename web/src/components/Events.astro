@@ -1,0 +1,22 @@
+---
+import '../styles/editorial.css';
+import './EventCard.css';
+import './Events.css';
+
+// The events block on the home page. The cards are the same ones the /events page shows (EventCard.css).
+const { title = 'Events', limit = 3, all = false } = Astro.props;
+---
+
+<section class="events" data-limit={limit}>
+    <div class="events-head">
+        <h2>{title}</h2>
+        {all && <a class="btn ghost" href="/events">All events</a>}
+    </div>
+    <ul class="ev-grid ed-scope" aria-live="polite">
+        <li class="events-note">Loading events…</li>
+    </ul>
+</section>
+
+<script>
+    import '../scripts/events.js';
+</script>

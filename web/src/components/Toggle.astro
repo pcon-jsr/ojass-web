@@ -1,0 +1,18 @@
+---
+import './Toggle.css';
+
+// A segmented choice (radio buttons that look like a switch). options: [{ value, label }]
+const { label, name, options, required = false } = Astro.props;
+---
+
+<fieldset class="toggle">
+    <legend>{label}</legend>
+    <div class="toggle-group">
+        {options.map(o => (
+            <label class="toggle-option">
+                <input type="radio" name={name} value={o.value} required={required} />
+                <span>{o.label}</span>
+            </label>
+        ))}
+    </div>
+</fieldset>

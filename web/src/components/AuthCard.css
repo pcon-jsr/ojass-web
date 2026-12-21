@@ -1,0 +1,50 @@
+.auth {
+    display: flex;
+    justify-content: center;
+    padding: 16vh 16px 64px;
+}
+
+.auth-card {
+    width: min(100%, 560px);
+    padding: clamp(20px, 4vw, 36px);
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--coral);
+}
+.auth-card h1 { font-size: clamp(30px, 5vw, 44px); margin-bottom: 8px; }
+.auth-lead { margin-bottom: 20px; color: var(--muted); }
+
+/* shared by every form on the account pages */
+.auth-form { display: grid; gap: 16px; margin-top: 16px; }
+.auth-form .btn { justify-self: start; }
+.auth-form .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.form-status {
+    padding: 10px 12px;
+    font-size: 14px;
+    border: 2px solid var(--ink);
+    background: var(--bg);
+}
+.form-status.bad { color: var(--bad); border-color: var(--bad); background: #fdecea; }
+.form-status.ok  { color: var(--ok);  border-color: var(--ok);  background: #e6f4ec; }
+
+.auth-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 20px; font-size: 14px; }
+
+.auth-card.wide { width: min(100%, 680px); }
+
+/* form layout: sections hold fields; a row puts two fields side by side, always the same width */
+.form-section { display: grid; gap: 16px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.form-section > legend {
+    width: 100%;
+    margin-bottom: 14px;
+    padding: 0 0 6px;
+    font: 400 22px/1.2 var(--font-display);
+    border-bottom: 2px solid var(--ink);
+}
+.form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.form-note { margin-top: -6px; font-size: 13px; color: var(--muted); }
+.form-status.warn { color: var(--warn); border-color: var(--warn); background: #fff3d6; }
+
+@media (max-width: 560px) {
+    .form-row { grid-template-columns: 1fr; }
+}

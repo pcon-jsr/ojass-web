@@ -3,9 +3,8 @@ import asyncio
 import pytest
 from sqlalchemy import func, select
 
-from app.models import (Event, EventStatus, Registration, RegistrationStatus as RS, Team, TeamMember, TeamStatus)
+from app.models import (EventStatus, Registration, RegistrationStatus as RS, Team, TeamStatus)
 from tests.factories import execute, scalar
-from tests.util import when
 
 
 async def set_(model, id_, **values):
@@ -48,7 +47,7 @@ async def test_listing_filters_paging_and_drafts(client, factory):
         assert (await client.get(f"/events/{missing}")).status_code == 404
 
 
-@pytest.mark.parametrize("qs", ["limit=0", "limit=101", "offset=-1", "category=X", "status=x", "limit=a"])
+@pytest.mark.parametrize("qs", ["limit=0", "limit=101", "offset=-1", "status=x", "limit=a"])
 async def test_listing_bad_query(client, qs):
     assert (await client.get(f"/events?{qs}")).status_code == 422
 
@@ -69,7 +68,7 @@ async def test_register_withdraw_register_again(client, factory, alice):
 @pytest.mark.parametrize("kwargs,code", [
     ({"status": EventStatus.DRAFT}, 404), ({"status": EventStatus.CLOSED}, 409),
     ({"status": EventStatus.CANCELLED}, 409), ({"status": EventStatus.COMPLETED}, 409),
-    ({"status": EventStatus.ONGOING}, 409), ({"team": True}, 409), ({"deadline": when(seconds=-1)}, 409),
+    ({"status": EventStatus.ONGOING}, 409), ({"team": True}, 409),
 ])
 async def test_register_refused(client, factory, alice, kwargs, code):
     assert (await reg(client, alice, await factory.event(**kwargs))).status_code == code
@@ -111,14 +110,10 @@ async def test_same_person_double_click(client, factory, alice):
     assert sorted(r.status_code for r in results) == [201] + [409] * 4
 
 
-@pytest.mark.parametrize("why", ["deadline", "position"])
-async def test_withdrawal_closed(client, factory, alice, why):
+async def test_withdrawal_closed_once_placed(client, factory, alice):
     e = await factory.event()
     rid = await factory.register(alice, e)
-    if why == "deadline":
-        await set_(Event, e.id, registration_deadline=when(seconds=-1))
-    else:
-        await set_(Registration, rid, position=1)
+    await set_(Registration, rid, position=1)
     assert (await unreg(client, alice, e)).status_code == 409
 
 
@@ -272,11 +267,11 @@ async def test_team_size_limits(client, factory, members, size, text):
 async def test_team_ineligibility_reasons(client, factory, alice, dave):
     bad = await factory.candidate("sleepy", verified=False, active=False)
     t = await factory.team(alice, dave, bad)
-    e = await factory.event(team=True, size=(1, 5), max_participants=1, deadline=when(seconds=-1))
+    e = await factory.event(team=True, size=(1, 5), max_participants=1, status=EventStatus.CLOSED)
     other = await factory.team(await factory.candidate(paid=True))
     await factory.register_team(other, e, [alice])
     reasons = " | ".join((await treg(client, alice, t, e)).json()["detail"]["reasons"])
-    for text in ("deadline", "dave has not completed payment", "sleepy has a disabled", "has not verified",
+    for text in ("not open", "dave has not completed payment", "sleepy has a disabled", "has not verified",
                  "alice is already registered", "full"):
         assert text in reasons
 
@@ -297,8 +292,8 @@ async def test_team_register_refusals(client, factory, alice, bob):
 
 async def test_team_withdraw_closed(client, factory, alice, bob):
     t, e = await factory.team(alice, bob), await factory.event(team=True)
-    await factory.register_team(t, e, [alice, bob])
-    await set_(Event, e.id, registration_deadline=when(seconds=-1))
+    rid = await factory.register_team(t, e, [alice, bob])
+    await set_(Registration, rid, position=1)
     assert (await tunreg(client, alice, t, e)).status_code == 409
 
 

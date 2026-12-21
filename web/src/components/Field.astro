@@ -1,0 +1,12 @@
+---
+import './Field.css';
+
+// One labelled input or select. Anything else (required, pattern, ...) is passed straight to the element.
+const { label, name, as: tag = 'input', hint, ...attrs } = Astro.props;
+---
+
+<label class="field">
+    <span class="field-label">{label}</span>
+    {tag === 'select' ? <select name={name} {...attrs}><slot /></select> : <input name={name} {...attrs} />}
+    {hint && <span class="field-hint">{hint}</span>}
+</label>

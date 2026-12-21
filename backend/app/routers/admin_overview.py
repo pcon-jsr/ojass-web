@@ -36,7 +36,7 @@ async def stats(staff: Staff = Depends(SEE), db: AsyncSession = Depends(get_sess
                func.count(Registration.id).filter(Registration.checked_in.is_(True)))
         .outerjoin(Registration, and_(Registration.event_id == Event.id,
                                       Registration.status == RegistrationStatus.ACTIVE))
-        .group_by(Event.id).order_by(Event.start_at, Event.id)
+        .group_by(Event.id).order_by(Event.name, Event.id)
     )).all()
 
     return StatsOut(

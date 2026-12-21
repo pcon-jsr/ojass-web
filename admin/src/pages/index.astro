@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Login from '../components/Login.astro';
+import Nav from '../components/Nav.astro';
+import Header from '../components/Header.astro';
+import AdminContent from '../components/AdminContent.astro';
+import './index.css';
+---
+
+<Base>
+    <Login />
+
+    <div id="app" hidden>
+        <Header />
+        <div class="body-wrap">
+            <Nav />
+            <AdminContent />
+        </div>
+    </div>
+
+    <p id="boot">Loading admin panel…</p>
+    <noscript>JavaScript is required to use the admin panel.</noscript>
+</Base>
+
+<script>
+    import '../scripts/main.js';
+</script>

@@ -1,5 +1,3 @@
-from datetime import datetime, timezone
-
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -33,8 +31,6 @@ async def team_event_problems(
     if check_open:
         if event.status != EventStatus.OPEN:
             problems.append("Registrations are not open for this event")
-        if datetime.now(timezone.utc) > event.registration_deadline:
-            problems.append("The registration deadline has passed")
 
     n = len(members)
     if event.team_size_min is not None and n < event.team_size_min:
