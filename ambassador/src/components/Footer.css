@@ -1,7 +1,3 @@
-
-/* Footer: dark base with a warm glow rising from the bottom, link columns, and a
-   big particle "Eternal Epoch" wordmark. Link columns become an accordion on phones. */
-
 .footer {
     position: relative;
     overflow: hidden;
@@ -91,12 +87,6 @@
     font-style: normal;
     color: var(--coral);
 }
-
-/*.f-loop {*/
-/*    margin: 8px 0 24px;*/
-/*    font-size: clamp(17px, 1.5vw, 21px);*/
-/*    opacity: .92;*/
-/*}*/
 
 .f-social {
     display: flex;
