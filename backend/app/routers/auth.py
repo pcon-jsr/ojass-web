@@ -62,7 +62,7 @@ async def signup_start(body: SignupStartIn, request: Request, bg: BackgroundTask
     """
     ip = client_ip(request)
     generic = MessageOut(message="If this email can be used, we sent a link to continue. Check your inbox.")
-    if await ratelimit.too_many(db, f"signupstart:{ip}", 10, 3600) or \
+    if await ratelimit.too_many(db, f"signupstart:{ip}", 1000, 3600) or \
             await ratelimit.too_many(db, f"signupstart:{body.email}", 3, 3600):
         raise TOO_MANY
     await ratelimit.record(db, f"signupstart:{ip}", f"signupstart:{body.email}")
@@ -98,7 +98,7 @@ async def signup_start(body: SignupStartIn, request: Request, bg: BackgroundTask
 async def signup_complete(body: SignupCompleteIn, request: Request, db: AsyncSession = Depends(get_session)):
     """Step 2: the email is proven by the link, so the account is created already verified and logged in."""
     ip = client_ip(request)
-    if await ratelimit.too_many(db, f"signupdone:{ip}", 20, 3600):
+    if await ratelimit.too_many(db, f"signupdone:{ip}", 1000, 3600):
         raise TOO_MANY
     await ratelimit.record(db, f"signupdone:{ip}")
 
@@ -166,7 +166,7 @@ async def signup_complete(body: SignupCompleteIn, request: Request, db: AsyncSes
 async def login(body: LoginIn, request: Request, db: AsyncSession = Depends(get_session)):
     ident = body.identifier.strip().lower()
     ip = client_ip(request)
-    attempt = await ratelimit.reserve(db, {f"login:{ident}": 5, f"loginip:{ip}": 30}, 900)
+    attempt = await ratelimit.reserve(db, {f"login:{ident}": 5, f"loginip:{ip}": 500}, 900)
     if attempt is None:
         raise TOO_MANY
 
@@ -205,7 +205,7 @@ async def forgot_password(
 ):
     ip = client_ip(request)
     generic = MessageOut(message="If that email is registered, a reset link was sent.")
-    if await ratelimit.too_many(db, f"forgot:{ip}", 5, 3600) or \
+    if await ratelimit.too_many(db, f"forgot:{ip}", 200, 3600) or \
             await ratelimit.too_many(db, f"forgot:{body.email}", 3, 3600):
         raise TOO_MANY
     await ratelimit.record(db, f"forgot:{ip}", f"forgot:{body.email}")
