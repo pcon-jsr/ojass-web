@@ -13,7 +13,7 @@ const TIERS = [
     ['SILVER', 'Silver Sponsors'],
     ['PARTNER', 'Partners'],
 ];
-const INBOX = 'sponsors@ojass.org';
+const INBOX = 'corporate.ojass@nitjsr.ac.in';
 
 function box(s) {
     const node = s.website_url ? el('a', 'sp-box') : el('div', 'sp-box');
