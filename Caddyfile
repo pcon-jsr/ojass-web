@@ -48,7 +48,7 @@
 }
 
 # public domain: API and files (email links and file URLs use this)
-{$DOMAIN} {
+{$DOMAIN}, www.{$DOMAIN} {
 	import common
 	header Referrer-Policy strict-origin-when-cross-origin
 
