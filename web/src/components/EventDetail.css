@@ -17,9 +17,9 @@
 .event-banner {
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 3 / 4;
     object-fit: cover;
-    margin-bottom: 24px;
+    margin: 0 auto 48px;
     border: 2px solid var(--ink);
 }
 

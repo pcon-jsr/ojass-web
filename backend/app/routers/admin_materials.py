@@ -15,7 +15,7 @@ from app.models import ActorType, EventMaterial, MaterialKind, Staff
 from app.routers.admin_events import _coordinator_ids, _load
 from app.routers.auth import client_ip
 from app.schemas.events import AdminEventOut, MaterialOut
-from app.utils.images import BANNER_MAX, MAX_IMAGE_MB, check_image_size, optimize_image
+from app.utils.images import BANNER_MAX, MAX_IMAGE_MB, MAX_BANNER_MB, check_image_size, optimize_image
 
 router = APIRouter(prefix="/admin/events", tags=["admin-materials"])
 
@@ -141,8 +141,8 @@ async def upload_banner(
     ext = Path(file.filename or "").suffix.lower()
     if ext not in BANNER_TYPES:
         raise HTTPException(status_code=415, detail="The banner must be a png, jpg or webp image")
-    data = await file.read(MAX_IMAGE_MB * 1024 * 1024 + 1)
-    check_image_size(data)
+    data = await file.read(MAX_BANNER_MB * 1024 * 1024 + 1)
+    check_image_size(data, MAX_BANNER_MB)
     if ext == ".webp":
         ok = data[:4] == b"RIFF" and data[8:12] == b"WEBP"
     else:

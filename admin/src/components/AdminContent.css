@@ -318,7 +318,7 @@ dd {
     display: block;
     width: 100%;
     max-width: 520px;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 3 / 4;
     object-fit: cover;
     border: 1px solid var(--border);
 }
@@ -329,7 +329,7 @@ dd {
     justify-content: center;
     width: 100%;
     max-width: 520px;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 3 / 4;
     padding: 12px;
     text-align: center;
     color: var(--neutral);

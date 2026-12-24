@@ -7,6 +7,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 MAX_IMAGE_MB = 3
 MAX_IMAGE_BYTES = MAX_IMAGE_MB * 1024 * 1024
+MAX_BANNER_MB = 10
 
 
 def sniff_image(data: bytes) -> str | None:
@@ -20,10 +21,9 @@ def sniff_image(data: bytes) -> str | None:
     return None
 
 
-def check_image_size(data: bytes) -> None:
-    if len(data) > MAX_IMAGE_BYTES:
-        raise HTTPException(status_code=413, detail=f"Image must be {MAX_IMAGE_MB} MB or smaller")
-
+def check_image_size(data: bytes, max_mb: int = MAX_IMAGE_MB) -> None:
+    if len(data) > max_mb * 1024 * 1024:
+        raise HTTPException(status_code=413, detail=f"Image must be {max_mb} MB or smaller")
 
 async def read_image(file: UploadFile, max_side: int = 1200) -> tuple[bytes, str]:
     """Read an uploaded PNG/JPEG/WebP (at most 3 MB), shrink it to max_side and return (bytes, extension without dot)."""

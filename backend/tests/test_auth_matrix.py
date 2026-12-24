@@ -46,6 +46,7 @@ STAFF = {
     "GET /admin/ambassadors": (S, V), "POST /admin/ambassadors": (S,),
     "GET /admin/ambassadors/{ambassador_id}": (S, V), "PATCH /admin/ambassadors/{ambassador_id}": (S,),
     "GET /admin/ambassadors/{ambassador_id}/referrals": (S, V),
+    "DELETE /admin/events/{event_id}": (S,),
 }
 PUB = re.split(r"[|\n]", PUBLIC)
 CAND = re.split(r"[|\n]", CANDIDATE)

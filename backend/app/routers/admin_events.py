@@ -1,5 +1,7 @@
 import csv
 import io
+import shutil
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.encoders import jsonable_encoder
@@ -11,6 +13,7 @@ from app.audit import audit
 from app.db import get_session
 from app.deps import current_staff, require_roles
 from app.utils.events import active_count_subquery, admin_detail, summary
+from app.config import settings
 from app.models import (
     ActorType, Candidate, Event, EventCoordinator, EventStatus, Registration,
     RegistrationMember, RegistrationStatus, Staff, StaffRole, Team,
@@ -171,6 +174,21 @@ async def update_event(
     await db.commit()
     return await admin_detail(db, event, await _coordinator_ids(db, event.id))
 
+@router.delete("/{event_id}", status_code=204)
+async def delete_event(
+    event_id: int, request: Request,
+    staff: Staff = Depends(SUPER), db: AsyncSession = Depends(get_session),
+):
+    """Delete an event and its files. Refused once anyone has registered: cancel it instead."""
+    event = await _load(db, staff, event_id, write=True, lock=True)
+    if await db.scalar(select(exists().where(Registration.event_id == event.id))):
+        raise HTTPException(status_code=409, detail="This event has registrations. Set its status to CANCELLED instead.")
+    audit(db, action="event.deleted", entity="event", entity_id=event.id, actor_type=ActorType.STAFF,
+          actor_id=staff.id, before=_snapshot(event), ip=client_ip(request))
+    await db.delete(event)  # coordinators and material rows go with it (ON DELETE CASCADE)
+    await db.commit()
+    shutil.rmtree(Path(settings.upload_dir) / str(event_id), ignore_errors=True)
+    return Response(status_code=204)
 
 @router.put("/{event_id}/coordinators", response_model=AdminEventOut)
 async def set_coordinators(

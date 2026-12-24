@@ -83,7 +83,7 @@ const basicFields = (event, existing) => [
 function detailFields(e) {
     return [
         formGroup('Banner image', [
-            field('file', e.banner_url ? 'Replace banner (PNG, JPG or WebP, max 3 MB)' : 'Banner, required (PNG, JPG or WebP, max 3 MB)', {
+            field('file', e.banner_url ? 'Replace banner (PNG, JPG or WebP, max 10 MB)' : 'Banner, required (PNG, JPG or WebP, max 10 MB)', {
                 type: 'file',
                 required: !e.banner_url,
                 accept: 'image/png,image/jpeg,image/webp'
@@ -94,14 +94,14 @@ function detailFields(e) {
             field('coordinator_name', 'Event coordinator (shown on the event page)', { maxlength: 120, value: e.coordinator_name }),
             field('prize_pool', 'Prize pool (₹)', { type: 'number', min: 0, max: 100000000, step: 1, value: e.prize_pool }),
             field('description', 'Description', { type: 'textarea', maxlength: 20000, value: e.description }),
-            field('rulebook_url', 'Rulebook link (or upload a PDF under Rulebook and files)', { type: 'url', value: e.rulebook_url }),
+         //   field('rulebook_url', 'Rulebook link (or upload a PDF under Rulebook and files)', { type: 'url', value: e.rulebook_url }),
         ]),
         formGroup('Registration and team settings', [
             field('is_team_event', 'Entry type', {
                 options: [['false', 'Individual'], ['true', 'Team']],
                 value: String(e.is_team_event ?? false),
             }),
-            field('max_participants', 'Maximum entries (blank = unlimited)', { type: 'number', min: 1, value: e.max_participants }),
+           // field('max_participants', 'Maximum entries (blank = unlimited)', { type: 'number', min: 1, value: e.max_participants }),
             field('team_size_min', 'Minimum team size', { type: 'number', min: 1, max: 50, value: e.team_size_min }),
             field('team_size_max', 'Maximum team size', { type: 'number', min: 1, max: 50, value: e.team_size_max }),
         ]),
@@ -115,10 +115,8 @@ function detailBody({ file, ...d }) {
         is_team_event: team,
         team_size_min: team ? num(d.team_size_min) : null,
         team_size_max: team ? num(d.team_size_max) : null,
-        max_participants: num(d.max_participants),
         prize_pool: num(d.prize_pool),
         coordinator_name: d.coordinator_name || null,
-        rulebook_url: d.rulebook_url || null
     };
 }
 
@@ -757,6 +755,7 @@ async function eventDetail(root, staff, e, staffList = null) {
                 el('div', { class: 'header-actions' },
                     edit ? button(e.banner_url ? 'Edit details' : 'Add details and banner', editDetails) : null,
                     isSuper(staff) ? button('Edit name, category, status', editBasics) : null,
+		    isSuper(staff) ? button('Delete event', deleteEvent, { danger: true }) : null,
                     edit ? button(published ? 'Publish corrections' : 'Publish results', async () => {
                         go('results');
                         await results.publish();
@@ -817,7 +816,20 @@ async function eventDetail(root, staff, e, staffList = null) {
             notice('Event updated.');
         });
     }
-
+	async function deleteEvent() {
+	    const ok = await confirmModal({
+		title: 'Delete event',
+		message: `Permanently delete ${e.name}, including its banner and files? This cannot be undone.`,
+		confirmLabel: 'Delete event',
+		danger: true
+	    });
+	    if (!ok)
+		return;
+	    await api(path, { method: 'DELETE' });
+	    host.remove(); // drops any unsaved-results guard, so leaving does not prompt
+	    location.hash = '#events';
+	    notice('Event deleted.');
+	}
     // re-read the event (or take the updated one a write returned) and redraw what depends on it
     async function refresh(updated) {
         e = updated ?? await api(path);
